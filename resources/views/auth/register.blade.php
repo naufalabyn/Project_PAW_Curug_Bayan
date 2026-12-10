@@ -14,7 +14,11 @@
             <div><label class="form-label" for="confirm">Ulangi kata sandi</label><input class="form-control" id="confirm" name="password_confirmation" type="password" autocomplete="new-password" required></div>
             <button class="btn btn-primary" type="submit">Buat akun</button>
         </form>
+<<<<<<< HEAD
       <p class="auth-alt">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
+=======
+      <p class="auth-alt">Sudah punya akun? <a href="#">Masuk</a></p>
+>>>>>>> f468b954d896bd517fe78baf48ac61ff2c0bd357
     </section>
 </div>
 @endsection
