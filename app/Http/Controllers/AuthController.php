@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -22,5 +23,14 @@ class AuthController extends Controller
 
         return redirect()->route('dashboard');
     }
+     public function login(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
+        if (! Auth::attempt(['email' => strtolower($data['email']), 'password' => $data['password']])) {
+            throw ValidationException::withMessages(['email' => 'Email atau kata sandi tidak sesuai.']);
+        }
+        $request->session()->regenerate();
 
+        return redirect()->route('dashboard');
+    }
 }
