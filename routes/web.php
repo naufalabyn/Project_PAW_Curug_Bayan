@@ -10,3 +10,7 @@ Route::middleware('guest')->group(function () {
     Route::view('/masuk', 'auth.login')->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1')->name('login.submit');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+});
