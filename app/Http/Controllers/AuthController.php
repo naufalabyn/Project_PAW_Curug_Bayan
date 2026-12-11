@@ -34,6 +34,10 @@ class AuthController extends Controller
 
         return redirect()->route('dashboard');
     }
+    public function dashboard(Request $request)
+    {
+        return redirect()->route($request->user()->role.'.home');
+    }
        public function logout(Request $request)
     {
         Auth::logout();
