@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\OperationsController;
+use App\Http\Controllers\StaffController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -9,4 +13,46 @@ Route::middleware('guest')->group(function () {
 
     Route::view('/masuk', 'auth.login')->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1')->name('login.submit');
+});
+
+Route::middleware('auth')->group(function () {
+
+    // ===== LOKET (petugas) =====
+    Route::prefix('loket')->name('loket.')->middleware('role:loket')->group(function () {
+        Route::get('/', [StaffController::class, 'dashboard'])->name('home');
+        Route::get('/rekap', [TransactionController::class, 'listing'])->defaults('page', 'recap')->name('recap');
+        Route::get('/rekap/pdf', [TransactionController::class, 'pdf'])->defaults('page', 'recap')->name('recap.pdf');
+        Route::get('/pemesanan', [TransactionController::class, 'listing'])->defaults('page', 'bookings')->name('bookings');
+        Route::get('/verifikasi', [TransactionController::class, 'listing'])->defaults('page', 'verify')->name('verify');
+        Route::get('/transaksi/{ticket}', [TransactionController::class, 'detail'])->name('transactions.show');
+        Route::get('/transaksi/{ticket}/bukti', [TransactionController::class, 'paymentProof'])->name('transactions.proof');
+        Route::post('/transaksi/{ticket}/verifikasi', [TransactionController::class, 'verify'])->name('transactions.verify');
+        Route::post('/transaksi/{ticket}/gunakan', [TransactionController::class, 'redeem'])->name('transactions.redeem');
+        Route::get('/scan/{code}', [TransactionController::class, 'scan'])->middleware('signed')->name('scan');
+        Route::get('/pengunjung', [StaffController::class, 'visitors'])->name('visitors');
+    });
+
+    // ===== MANAJER (bagian loket/manajer saja) =====
+    Route::prefix('manajer')->name('manajer.')->middleware('role:manajer')->group(function () {
+        Route::get('/', [StaffController::class, 'dashboard'])->name('home');
+        Route::get('/penjualan', [TransactionController::class, 'listing'])->defaults('page', 'sales')->name('sales');
+        Route::get('/penjualan/pdf', [TransactionController::class, 'pdf'])->defaults('page', 'sales')->name('sales.pdf');
+        Route::get('/penjualan/excel', [TransactionController::class, 'excel'])->defaults('page', 'sales')->name('sales.excel');
+        Route::get('/laporan', [TransactionController::class, 'listing'])->defaults('page', 'reports')->name('reports');
+        Route::get('/laporan/pdf', [TransactionController::class, 'pdf'])->defaults('page', 'reports')->name('reports.pdf');
+        Route::get('/laporan/excel', [TransactionController::class, 'excel'])->defaults('page', 'reports')->name('reports.excel');
+        Route::get('/transaksi/{ticket}', [TransactionController::class, 'detail'])->name('transactions.show');
+        Route::get('/transaksi/{ticket}/bukti', [TransactionController::class, 'paymentProof'])->name('transactions.proof');
+        Route::get('/pengunjung', [StaffController::class, 'visitors'])->name('visitors');
+        Route::get('/kategori-tiket', [CatalogController::class, 'tickets'])->name('catalog.tickets');
+        Route::post('/kategori-tiket/{category?}', [CatalogController::class, 'saveTicket'])->name('catalog.tickets.save');
+        Route::get('/warung', [CatalogController::class, 'food'])->name('catalog.food');
+        Route::get('/warung/kelola/{stall?}', [CatalogController::class, 'stall'])->name('catalog.stall');
+        Route::post('/warung/kelola/{stall?}', [CatalogController::class, 'saveStall'])->name('catalog.stall.save');
+        Route::post('/warung/{stall}/menu/{product?}', [CatalogController::class, 'saveProduct'])->name('catalog.product.save');
+        Route::get('/kondisi', [OperationsController::class, 'conditions'])->name('conditions');
+        Route::post('/kondisi', [OperationsController::class, 'updateConditions'])->name('conditions.update');
+        Route::get('/pengaturan', [OperationsController::class, 'settings'])->name('settings');
+        Route::patch('/pengaturan', [OperationsController::class, 'updateSettings'])->name('settings.update');
+    });
 });
