@@ -9,15 +9,19 @@ use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', fn () => 'Beranda (sementara)')->name('landing');
+Route::get('/kondisi-curug', fn () => 'Kondisi curug (sementara)')->name('conditions');
+Route::get('/menu-warung', fn () => 'Menu warung (sementara)')->name('menu');
+
 Route::middleware('guest')->group(function () {
     Route::view('/daftar', 'auth.register')->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.submit');
-
     Route::view('/masuk', 'auth.login')->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1')->name('login.submit');
 });
 
 Route::middleware('auth')->group(function () {
+<<<<<<< HEAD
 
     Route::prefix('pengunjung')->name('pengunjung.')->middleware('role:pengunjung')->group(function () {
         Route::get('/warung', [FoodController::class, 'index'])->name('food');
@@ -68,3 +72,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/komentar/{comment}', [CommentController::class, 'reply'])->name('comments.reply');
     });
 });
+=======
+    Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+});
+>>>>>>> e811945e39ec3f15d5f8d5630d6795b2bb1db799

@@ -6,10 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-<<<<<<< HEAD
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-=======
->>>>>>> f468b954d896bd517fe78baf48ac61ff2c0bd357
 
 class AuthController extends Controller
 {
@@ -26,7 +24,6 @@ class AuthController extends Controller
 
         return redirect()->route('dashboard');
     }
-<<<<<<< HEAD
      public function login(Request $request)
     {
         $data = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
@@ -37,7 +34,16 @@ class AuthController extends Controller
 
         return redirect()->route('dashboard');
     }
-=======
+    public function dashboard(Request $request)
+    {
+        return redirect()->route($request->user()->role.'.home');
+    }
+       public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
->>>>>>> f468b954d896bd517fe78baf48ac61ff2c0bd357
+        return redirect()->route('landing');
+    }
 }
