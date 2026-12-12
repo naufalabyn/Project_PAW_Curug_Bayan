@@ -1,0 +1,36 @@
+@extends('layouts.dashboard')
+@section('title', 'Beli Tiket')
+@section('content')
+<x-heading title="Beli tiket" description="Pilih tanggal kunjungan, kategori, dan metode pembayaran." />
+@if($settings->operating_status === 'closed')
+    <div class="surface"><x-empty message="Pemesanan ditutup sementara oleh pengelola." icon="calendar-x" /></div>
+@elseif($categories->isEmpty())
+    <div class="surface"><x-empty message="Belum ada kategori tiket yang tersedia." icon="ticket" /></div>
+@else
+    <form method="post" action="{{ route('pengunjung.book.store') }}" data-booking data-confirm="Buat pesanan tiket dengan rincian ini?" class="split-grid">
+        @csrf
+        <input type="hidden" name="checkout_key" value="{{ old('checkout_key', $checkoutKey) }}">
+        <section class="surface stack">
+            <h2>Rincian kunjungan</h2>
+            <div><label class="form-label" for="visit-date">Tanggal kunjungan</label><input class="form-control" type="date" id="visit-date" name="visit_date" min="{{ today()->toDateString() }}" value="{{ old('visit_date', today()->toDateString()) }}" required></div>
+            <div><label class="form-label" for="category">Kategori tiket</label><select class="form-select" id="category" name="category" required>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" data-price="{{ $category->price }}" @selected(old('category') == $category->id)>{{ $category->name }} · {{ \App\Support\Labels::rupiah($category->price) }}</option>
+                @endforeach
+            </select></div>
+            <div><label class="form-label" for="quantity">Jumlah tiket</label><input class="form-control" type="number" id="quantity" name="quantity" min="1" max="50" value="{{ old('quantity', 1) }}" required></div>
+            <div><label class="form-label" for="method">Metode pembayaran</label><select class="form-select" id="method" name="method">
+                <option value="cash" @selected(old('method') === 'cash')>Bayar di loket</option>
+                @if($settings->bank_details)<option value="transfer" @selected(old('method') === 'transfer')>Transfer bank</option>@endif
+            </select></div>
+        </section>
+        <aside class="surface stack order-summary">
+            <span class="icon-tile"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
+            <h2>Ringkasan pesanan</h2>
+            <p>Tiket diterbitkan setelah pembayaran dikonfirmasi oleh petugas.</p>
+            <div class="summary-total"><span>Total pembayaran</span><output data-book-total>{{ \App\Support\Labels::rupiah($categories->first()->price) }}</output></div>
+            <button type="submit" class="btn btn-primary">Konfirmasi pesanan</button>
+        </aside>
+    </form>
+@endif
+@endsection
