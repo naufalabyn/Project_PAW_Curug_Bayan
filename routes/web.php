@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\FoodController;
 use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TransactionController;
@@ -17,7 +19,16 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // ===== LOKET (petugas) =====
+    Route::prefix('pengunjung')->name('pengunjung.')->middleware('role:pengunjung')->group(function () {
+        Route::get('/warung', [FoodController::class, 'index'])->name('food');
+        Route::get('/warung/{stall}', [FoodController::class, 'stall'])->name('food.stall');
+        Route::post('/warung/{stall}/keranjang', [FoodController::class, 'cart'])->block()->name('food.cart');
+        Route::post('/warung/{stall}/pesan', [FoodController::class, 'checkout'])->block()->name('food.checkout');
+        Route::get('/pesanan-warung/{foodOrder}', [FoodController::class, 'show'])->name('food.show');
+        Route::get('/komentar', [CommentController::class, 'index'])->name('comments');
+        Route::post('/komentar', [CommentController::class, 'store'])->name('comments.store');
+    });
+
     Route::prefix('loket')->name('loket.')->middleware('role:loket')->group(function () {
         Route::get('/', [StaffController::class, 'dashboard'])->name('home');
         Route::get('/rekap', [TransactionController::class, 'listing'])->defaults('page', 'recap')->name('recap');
@@ -32,7 +43,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengunjung', [StaffController::class, 'visitors'])->name('visitors');
     });
 
-    // ===== MANAJER (bagian loket/manajer saja) =====
     Route::prefix('manajer')->name('manajer.')->middleware('role:manajer')->group(function () {
         Route::get('/', [StaffController::class, 'dashboard'])->name('home');
         Route::get('/penjualan', [TransactionController::class, 'listing'])->defaults('page', 'sales')->name('sales');
@@ -54,5 +64,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/kondisi', [OperationsController::class, 'updateConditions'])->name('conditions.update');
         Route::get('/pengaturan', [OperationsController::class, 'settings'])->name('settings');
         Route::patch('/pengaturan', [OperationsController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/komentar', [CommentController::class, 'manage'])->name('comments');
+        Route::post('/komentar/{comment}', [CommentController::class, 'reply'])->name('comments.reply');
     });
 });
