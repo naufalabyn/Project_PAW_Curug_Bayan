@@ -9,36 +9,39 @@ use App\Http\Controllers\RefundController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => 'Beranda (sementara)')->name('landing');
-Route::get('/kondisi-curug', fn () => 'Kondisi curug (sementara)')->name('conditions');
-Route::get('/menu-warung', fn () => 'Menu warung (sementara)')->name('menu');
+Route::get('/', [VisitController::class, 'landing'])->name('landing');
+Route::get('/kondisi-curug', [VisitController::class, 'conditionsPage'])->name('conditions');
+Route::get('/menu-warung', [VisitController::class, 'menu'])->name('menu');
 
 Route::middleware('guest')->group(function () {
-    Route::view('/daftar', 'auth.register')->name('register');
-    Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.submit');
     Route::view('/masuk', 'auth.login')->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1')->name('login.submit');
+    Route::view('/daftar', 'auth.register')->name('register');
+    Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.submit');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::get('/akun', [AuthController::class, 'profile'])->name('profile');
+    Route::patch('/akun', [AuthController::class, 'update'])->name('profile.update');
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
-});
+    Route::get('/bukti-pengembalian/{refund}', [RefundController::class, 'download'])->name('refund.proof');
 
     Route::prefix('pengunjung')->name('pengunjung.')->middleware('role:pengunjung')->group(function () {
-        Route::get('/tiket/{ticket}/pdf', [TicketController::class, 'pdf'])->name('tickets.pdf');
-        Route::post('/tiket/{ticket}/bukti', [TicketController::class, 'proof'])->name('tickets.proof');
-        Route::post('/tiket/{ticket}/batal', [TicketController::class, 'cancel'])->name('tickets.cancel');
+        Route::get('/', [VisitController::class, 'dashboard'])->name('home');
         Route::get('/beli-tiket', [TicketController::class, 'create'])->name('book');
         Route::post('/beli-tiket', [TicketController::class, 'store'])->block()->name('book.store');
         Route::get('/tiket', [TicketController::class, 'index'])->name('tickets');
         Route::get('/tiket/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+        Route::get('/tiket/{ticket}/pdf', [TicketController::class, 'pdf'])->name('tickets.pdf');
+        Route::post('/tiket/{ticket}/bukti', [TicketController::class, 'proof'])->name('tickets.proof');
+        Route::post('/tiket/{ticket}/batal', [TicketController::class, 'cancel'])->name('tickets.cancel');
+        Route::post('/tiket/{ticket}/pengembalian', [RefundController::class, 'request'])->name('tickets.refund');
         Route::get('/warung', [FoodController::class, 'index'])->name('food');
         Route::get('/warung/{stall}', [FoodController::class, 'stall'])->name('food.stall');
-        Route::get('/bukti-pengembalian/{refund}', [RefundController::class, 'download'])->name('refund.proof');
-        Route::post('/tiket/{ticket}/pengembalian', [RefundController::class, 'request'])->name('tickets.refund');
         Route::post('/warung/{stall}/keranjang', [FoodController::class, 'cart'])->block()->name('food.cart');
         Route::post('/warung/{stall}/pesan', [FoodController::class, 'checkout'])->block()->name('food.checkout');
         Route::get('/pesanan-warung/{foodOrder}', [FoodController::class, 'show'])->name('food.show');
@@ -79,10 +82,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/warung/{stall}/menu/{product?}', [CatalogController::class, 'saveProduct'])->name('catalog.product.save');
         Route::get('/kondisi', [OperationsController::class, 'conditions'])->name('conditions');
         Route::post('/kondisi', [OperationsController::class, 'updateConditions'])->name('conditions.update');
-        Route::get('/pengaturan', [OperationsController::class, 'settings'])->name('settings');
-        Route::patch('/pengaturan', [OperationsController::class, 'updateSettings'])->name('settings.update');
         Route::get('/komentar', [CommentController::class, 'manage'])->name('comments');
         Route::post('/komentar/{comment}', [CommentController::class, 'reply'])->name('comments.reply');
         Route::get('/pengembalian', [RefundController::class, 'index'])->name('refunds');
         Route::patch('/pengembalian/{refund}', [RefundController::class, 'update'])->name('refunds.update');
+        Route::get('/pengaturan', [OperationsController::class, 'settings'])->name('settings');
+        Route::patch('/pengaturan', [OperationsController::class, 'updateSettings'])->name('settings.update');
     });
+});
