@@ -13,4 +13,4 @@
     <div><label class="form-label" for="current">Kata sandi saat ini</label><input class="form-control" id="current" name="current_password" type="password" autocomplete="current-password" required></div>
     <div><button type="submit" class="btn btn-primary">Simpan perubahan</button></div>
 </form>
-@endsection
+@endsectiongit pull origin main
