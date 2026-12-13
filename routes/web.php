@@ -5,7 +5,9 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\OperationsController;
+use App\Http\Controllers\RefundController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,8 +28,17 @@ Route::middleware('auth')->group(function () {
 });
 
     Route::prefix('pengunjung')->name('pengunjung.')->middleware('role:pengunjung')->group(function () {
+        Route::get('/tiket/{ticket}/pdf', [TicketController::class, 'pdf'])->name('tickets.pdf');
+        Route::post('/tiket/{ticket}/bukti', [TicketController::class, 'proof'])->name('tickets.proof');
+        Route::post('/tiket/{ticket}/batal', [TicketController::class, 'cancel'])->name('tickets.cancel');
+        Route::get('/beli-tiket', [TicketController::class, 'create'])->name('book');
+        Route::post('/beli-tiket', [TicketController::class, 'store'])->block()->name('book.store');
+        Route::get('/tiket', [TicketController::class, 'index'])->name('tickets');
+        Route::get('/tiket/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
         Route::get('/warung', [FoodController::class, 'index'])->name('food');
         Route::get('/warung/{stall}', [FoodController::class, 'stall'])->name('food.stall');
+        Route::get('/bukti-pengembalian/{refund}', [RefundController::class, 'download'])->name('refund.proof');
+        Route::post('/tiket/{ticket}/pengembalian', [RefundController::class, 'request'])->name('tickets.refund');
         Route::post('/warung/{stall}/keranjang', [FoodController::class, 'cart'])->block()->name('food.cart');
         Route::post('/warung/{stall}/pesan', [FoodController::class, 'checkout'])->block()->name('food.checkout');
         Route::get('/pesanan-warung/{foodOrder}', [FoodController::class, 'show'])->name('food.show');
@@ -72,4 +83,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/pengaturan', [OperationsController::class, 'updateSettings'])->name('settings.update');
         Route::get('/komentar', [CommentController::class, 'manage'])->name('comments');
         Route::post('/komentar/{comment}', [CommentController::class, 'reply'])->name('comments.reply');
+        Route::get('/pengembalian', [RefundController::class, 'index'])->name('refunds');
+        Route::patch('/pengembalian/{refund}', [RefundController::class, 'update'])->name('refunds.update');
     });
