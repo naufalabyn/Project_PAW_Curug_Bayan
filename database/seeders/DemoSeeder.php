@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-class StaffSeeder extends Seeder
+class DemoSeeder extends Seeder
 {
     public function run(): void
     {
