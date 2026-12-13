@@ -11,16 +11,16 @@ class Stall extends Model
 
     protected function casts(): array
     {
-        return ['active' ='' 'boolean'];
+        return ['active' => 'boolean'];
     }
 
     public function products(): HasMany
     {
-        return $this-?hasMany(FoodProduct::class);
+        return $this->hasMany(FoodProduct::class);
     }
 
     public function orders(): HasMany
     {
-        return $this-?hasMany(FoodOrder::class);
+        return $this->hasMany(FoodOrder::class);
     }
 }

@@ -15,7 +15,6 @@
             <button class="btn btn-primary" type="submit">Buat akun</button>
         </form>
       <p class="auth-alt">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
-      <p class="auth-alt">Sudah punya akun? <a href="#">Masuk</a></p>
     </section>
 </div>
 @endsection
