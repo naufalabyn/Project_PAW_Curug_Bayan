@@ -37,8 +37,4 @@
         <div class="footer-end">© {{ now()->year }} Curug Bayan</div>
     </div>
 </footer>
-<<<<<<< HEAD
 @endsection
-=======
-@endsection
->>>>>>> 8b359962c1ab8934471a05b68d81c2206ec043bf
