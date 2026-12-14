@@ -9,7 +9,7 @@
         'pengunjung' => [
             ['house', 'Beranda', 'pengunjung.home'], ['ticket-plus', 'Beli Tiket', 'pengunjung.book'],
             ['ticket', 'Tiket Saya', 'pengunjung.tickets'], ['utensils', 'Makanan & Minuman', 'pengunjung.food'],
-            ['waves', 'Kondisi Curug', 'conditions'], ['messages-square', 'Komentar', 'pengunjung.comments'],
+            ['waves', 'Kondisi Curug', 'pengunjung.conditions'], ['messages-square', 'Komentar', 'pengunjung.comments'],
         ],
         'loket' => [
             ['layout-dashboard', 'Dashboard', 'loket.home'], ['list-ordered', 'Rekap Transaksi', 'loket.recap'],

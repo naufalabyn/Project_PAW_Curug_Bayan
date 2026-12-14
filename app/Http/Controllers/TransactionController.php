@@ -27,7 +27,7 @@ class TransactionController extends Controller
         ]);
         $query = TicketOrder::with(['user', 'details', 'payment'])->latest('id');
         if ($page === 'sales') {
-            $query->where('status', 'success');
+            $query->realPayments()->where('status', 'success');
         } elseif ($page === 'verify') {
             $query->where(fn ($review) => $review->where('status', 'review')->orWhere(fn ($cash) => $cash
                 ->where('status', 'unpaid')->whereHas('payment', fn ($payment) => $payment->where('method', 'cash'))));
@@ -43,7 +43,7 @@ class TransactionController extends Controller
     public function listing(Request $request, string $page)
     {
         $query = $this->query($request, $page);
-        $paid = (clone $query)->reorder()->where('status', 'success');
+        $paid = (clone $query)->reorder()->realPayments()->where('status', 'success');
 
         return view('loket.transactions', [
             'orders' => $query->paginate(15)->withQueryString(), 'page' => $page,

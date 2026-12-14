@@ -20,14 +20,15 @@
             </select></div>
             <div><label class="form-label" for="quantity">Jumlah tiket</label><input class="form-control" type="number" id="quantity" name="quantity" min="1" max="50" value="{{ old('quantity', 1) }}" required></div>
             <div><label class="form-label" for="method">Metode pembayaran</label><select class="form-select" id="method" name="method">
-                <option value="cash" @selected(old('method') === 'cash')>Bayar di loket</option>
-                @if($settings->bank_details)<option value="transfer" @selected(old('method') === 'transfer')>Transfer bank</option>@endif
+                @foreach($paymentMethods as $method => $label)
+                    <option value="{{ $method }}" @selected(old('method') === $method)>{{ $label }}</option>
+                @endforeach
             </select></div>
         </section>
         <aside class="surface stack order-summary">
             <span class="icon-tile"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
             <h2>Ringkasan pesanan</h2>
-            <p>Tiket diterbitkan setelah pembayaran dikonfirmasi oleh petugas.</p>
+            <p>Tiket diterbitkan setelah pembayaran dikonfirmasi.</p>
             <div class="summary-total"><span>Total pembayaran</span><output data-book-total>{{ \App\Support\Labels::rupiah($categories->first()->price) }}</output></div>
             <button type="submit" class="btn btn-primary">Konfirmasi pesanan</button>
         </aside>

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\DemoCheckout;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -36,8 +38,25 @@ class TicketOrder extends Model
         return $this->hasOne(RefundRequest::class);
     }
 
+    public function scopeRealPayments(Builder $query): Builder
+    {
+        return $query->whereHas('payment', fn (Builder $payment) => $payment->where('method', '!=', DemoCheckout::QRIS));
+    }
+
+    public function isDemoPayment(): bool
+    {
+        return $this->payment?->method === DemoCheckout::QRIS;
+    }
+
     public function canIssue(): bool
     {
-        return $this->status === 'success' && (! $this->refund || $this->refund->status === 'rejected');
+        return $this->status === 'success'
+            && (! $this->isDemoPayment() || DemoCheckout::enabled())
+            && (! $this->refund || $this->refund->status === 'rejected');
+    }
+
+    public function canRequestRefund(): bool
+    {
+        return $this->status === 'success' && ! $this->isDemoPayment() && ! $this->redeemed_at && ! $this->refund;
     }
 }

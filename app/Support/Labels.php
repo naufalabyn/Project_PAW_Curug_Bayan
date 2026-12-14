@@ -8,7 +8,7 @@ class Labels
 
     public const ORDERS = ['unpaid' => 'Menunggu Pembayaran', 'review' => 'Menunggu Verifikasi', 'success' => 'Berhasil', 'cancelled' => 'Dibatalkan'];
 
-    public const PAYMENTS = ['cash' => 'Bayar di loket', 'transfer' => 'Transfer bank'];
+    public const PAYMENTS = ['cash' => 'Bayar di loket', 'transfer' => 'Transfer bank', DemoCheckout::QRIS => 'QRIS Demo'];
 
     public const REFUNDS = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'processing' => 'Diproses', 'completed' => 'Selesai'];
 
