@@ -2,7 +2,7 @@
 @section('title', 'Makanan & Minuman')
 @section('content')
 <div class="site-container public-page">
-    <x-heading title="Makanan &amp; Minuman" description="Lihat warung dan menu yang tersedia di kawasan Curug Bayan." />
+    <x-heading title="Makanan & Minuman" description="Lihat warung dan menu yang tersedia di kawasan Curug Bayan." />
     @forelse($stalls as $stall)
         <section class="surface stack">
             @if($stall->image_path)<img class="catalog-cover" src="{{ asset('storage/'.$stall->image_path) }}" width="900" height="350" loading="lazy" alt="{{ $stall->name }}">@endif
