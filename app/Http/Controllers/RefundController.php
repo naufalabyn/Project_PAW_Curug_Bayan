@@ -29,7 +29,7 @@ class RefundController extends Controller
         ]);
         DB::transaction(function () use ($ticket, $data) {
             $locked = TicketOrder::lockForUpdate()->findOrFail($ticket->id);
-            abort_unless($locked->status === 'success' && ! $locked->redeemed_at && ! $locked->refund, 409);
+            abort_unless($locked->canRequestRefund(), 409);
             $locked->refund()->create($data + ['status' => 'pending']);
         });
 

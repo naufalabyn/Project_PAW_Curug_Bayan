@@ -6,7 +6,7 @@
 </head>
 <body>
 <h1>{{ $sales ? 'Laporan penjualan' : 'Laporan transaksi' }} Curug Bayan</h1>
-<p>Dibuat {{ now()->format('d/m/Y H:i') }} WIB · {{ $orders->count() }} transaksi · Pendapatan berhasil {{ \App\Support\Labels::rupiah($orders->where('status','success')->sum('total')) }}</p>
+<p>Dibuat {{ now()->format('d/m/Y H:i') }} WIB · {{ $orders->count() }} transaksi · Pendapatan berhasil {{ \App\Support\Labels::rupiah($orders->where('status','success')->reject(fn ($order) => $order->isDemoPayment())->sum('total')) }}</p>
 <table>
 <thead><tr><th>Kode</th><th>Pengunjung</th><th>Dibuat</th><th>Kunjungan</th><th>Kategori</th><th>Jumlah</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr></thead>
 <tbody>

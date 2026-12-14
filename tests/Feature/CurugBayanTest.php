@@ -10,6 +10,7 @@ use App\Models\TicketCategory;
 use App\Models\TicketOrder;
 use App\Models\User;
 use App\Models\WebsiteSetting;
+use App\Support\DemoCheckout;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -76,7 +77,7 @@ class CurugBayanTest extends TestCase
         $this->assertGuest();
 
         $menus = [
-            'pengunjung' => ['pengunjung.home', 'pengunjung.book', 'pengunjung.tickets', 'pengunjung.food', 'pengunjung.comments', 'conditions', 'profile'],
+            'pengunjung' => ['pengunjung.home', 'pengunjung.book', 'pengunjung.tickets', 'pengunjung.food', 'pengunjung.comments', 'pengunjung.conditions', 'conditions', 'profile'],
             'loket' => ['loket.home', 'loket.recap', 'loket.bookings', 'loket.verify', 'loket.visitors', 'profile'],
             'manajer' => ['manajer.home', 'manajer.sales', 'manajer.reports', 'manajer.visitors', 'manajer.catalog.tickets',
                 'manajer.catalog.food', 'manajer.catalog.stall', 'manajer.conditions', 'manajer.comments', 'manajer.refunds', 'manajer.settings', 'profile'],
@@ -94,6 +95,60 @@ class CurugBayanTest extends TestCase
             'name' => 'Nama Baru', 'email' => 'pengunjung@curugbayan.test', 'current_password' => 'Bayan-Demo!2026',
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('users', ['name' => 'Nama Baru']);
+    }
+
+    public function test_demo_qris_issues_a_demo_ticket_without_crediting_revenue(): void
+    {
+        config(['demo.checkout' => true]);
+        $visitor = $this->account('pengunjung');
+        $this->actingAs($visitor)->get(route('pengunjung.book'))->assertOk()->assertSee('QRIS Demo');
+
+        $cashOrder = $this->book($visitor, 'cash');
+        $this->post(route('pengunjung.tickets.qris-demo', $cashOrder))->assertNotFound();
+        $order = $this->book($visitor, DemoCheckout::QRIS);
+        $complete = route('pengunjung.tickets.qris-demo', $order);
+        $detail = route('pengunjung.tickets.show', $order);
+        $pdf = route('pengunjung.tickets.pdf', $order);
+
+        $this->get($detail)->assertOk()->assertSee('Simulasikan pembayaran')->assertSee('data:image/png')->assertDontSee('Unduh tiket PDF');
+        $this->get($pdf)->assertForbidden();
+        $this->actingAs(User::factory()->create())->post($complete)->assertNotFound();
+
+        $this->actingAs($visitor)->post($complete)->assertRedirect($detail);
+        $this->post($complete)->assertRedirect($detail);
+        $this->assertSame('success', $order->refresh()->status);
+        $this->get($detail)->assertSee('Tiket simulasi')->assertSee('Unduh tiket PDF')->assertDontSee('Ajukan pengembalian dana');
+        $this->get($pdf)->assertDownload($order->code.'.pdf');
+        $this->post(route('pengunjung.tickets.refund', $order), [
+            'method' => 'cash', 'reason' => 'Pengajuan pengembalian demo.',
+        ])->assertConflict();
+
+        $this->actingAs($this->account('loket'))->get(route('loket.recap'))->assertOk()->assertSee('QRIS Demo');
+        $this->actingAs($this->account('manajer'))->get(route('manajer.sales'))->assertOk()->assertDontSee($order->code);
+        $this->get(route('manajer.home'))->assertOk()->assertViewHas('revenue', 0);
+
+        config(['demo.checkout' => false]);
+        $this->actingAs($visitor)->get(route('pengunjung.book'))->assertDontSee('QRIS Demo');
+        $this->post($complete)->assertNotFound();
+        $this->get($pdf)->assertForbidden();
+    }
+
+    public function test_food_checkout_previews_the_demo_whatsapp_message(): void
+    {
+        config(['demo.checkout' => true]);
+        $stall = Stall::firstOrFail();
+        $product = $stall->products()->firstOrFail();
+        $this->actingAs($this->account('pengunjung'))->post(route('pengunjung.food.cart', $stall), [
+            'quantities' => [$product->id => 2],
+        ])->assertSessionHasNoErrors();
+        $this->get(route('pengunjung.food.stall', $stall))->assertSee(DemoCheckout::WHATSAPP_NUMBER);
+
+        $checkout = $this->post(route('pengunjung.food.checkout', $stall));
+        $order = FoodOrder::firstOrFail();
+        $this->assertSame(DemoCheckout::WHATSAPP_NUMBER, $order->whatsapp_number);
+        $checkout->assertRedirect(route('pengunjung.food.show', $order));
+        $this->get(route('pengunjung.food.show', $order))->assertOk()
+            ->assertSee('Simulasi WhatsApp')->assertSee('Pratinjau pesan')->assertSee($product->name)->assertDontSee('https://wa.me/');
     }
 
     public function test_ticket_transfer_pdf_and_refund_use_the_verified_payment(): void

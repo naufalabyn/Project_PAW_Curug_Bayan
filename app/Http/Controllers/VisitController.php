@@ -27,7 +27,7 @@ class VisitController extends Controller
     public function conditionsPage(Request $request)
     {
         return view('landing.conditions', $this->conditions() + [
-            'dashboard' => $request->user()?->role === 'pengunjung',
+            'dashboard' => $request->routeIs('pengunjung.conditions'),
         ]);
     }
 

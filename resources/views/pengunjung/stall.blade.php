@@ -34,12 +34,13 @@
             <p>Atur jumlah item, lalu simpan keranjang. Isi 0 untuk menghapus item.</p>
         @endforelse
         @if(count($cart) !== $saved->count())<p class="alert alert-warning">Sebagian menu berubah. Simpan ulang keranjang Anda.</p>@endif
-        @if(!$settings->whatsapp_number)
+        @if(!$whatsapp)
             <p>Nomor WhatsApp belum ditetapkan oleh pengelola.</p>
         @elseif($saved->isNotEmpty() && count($cart) === $saved->count())
-            <form method="post" action="{{ route('pengunjung.food.checkout', $stall) }}" data-confirm="Simpan pesanan dan buka WhatsApp?">
+            @if($demoWhatsapp)<p>Nomor WhatsApp demo <strong>+{{ $whatsapp }}</strong></p>@endif
+            <form method="post" action="{{ route('pengunjung.food.checkout', $stall) }}" data-confirm="{{ $demoWhatsapp ? 'Simpan pesanan dan tampilkan simulasi WhatsApp?' : 'Simpan pesanan dan buka WhatsApp?' }}">
                 @csrf
-                <button class="btn btn-primary" type="submit"><i data-lucide="message-circle" aria-hidden="true"></i> Pesan lewat WhatsApp</button>
+                <button class="btn btn-primary" type="submit"><i data-lucide="message-circle" aria-hidden="true"></i> {{ $demoWhatsapp ? 'Simulasikan pesanan WhatsApp' : 'Pesan lewat WhatsApp' }}</button>
             </form>
         @endif
     </aside>
