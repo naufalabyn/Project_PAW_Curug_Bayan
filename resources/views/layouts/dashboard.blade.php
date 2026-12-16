@@ -1,67 +1,57 @@
-<a {{ $attributes->merge(['href' => route('landing'), 'class' => 'brand-link']) }} style="display: inline-flex; align-items: center; gap: 11px; text-decoration: none;">
-    <!-- Ikon Emblem Air Terjun & Gunung Slamet -->
-    <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink: 0;">
-        <defs>
-            <clipPath id="bayan-badge-clip">
-                <rect x="3" y="3" width="58" height="58" rx="14" />
-            </clipPath>
-        </defs>
-
-        <!-- Latar Langit Krem Hangat -->
-        <rect x="3" y="3" width="58" height="58" rx="14" fill="#F4F2EC" />
-
-        <g clip-path="url(#bayan-badge-clip)">
-            <!-- Siluet Gunung Slamet -->
-            <path d="M12 31L32 13L52 31H12Z" fill="#9BB19E" />
-            <path d="M32 13L38 22L33 20L29 23L26 20L32 13Z" fill="#DCE4DC" />
-
-            <!-- Tebing Batu Kiri & Kanan -->
-            <path d="M2 24C11 23 19 26 23 32L21 47H2V24Z" fill="#4D543E" />
-            <path d="M62 24C53 23 45 26 41 32L43 47H62V24Z" fill="#4D543E" />
-            <path d="M4 29C12 29 17 32 20 38L18 47H4V29Z" fill="#6B6247" />
-            <path d="M60 29C52 29 47 32 44 38L46 47H60V29Z" fill="#6B6247" />
-
-            <!-- Aliran Air Terjun -->
-            <path d="M23 28H41L44 47H20L23 28Z" fill="#FFFFFF" />
-            <path d="M27 28L25.5 47M32 28V47M37 28L38.5 47" stroke="#CBE0D8" stroke-width="1.4" stroke-linecap="round" />
-
-            <!-- Kolam Air -->
-            <rect x="2" y="45" width="60" height="17" fill="#8FB2A3" />
-            <ellipse cx="32" cy="47.5" rx="13" ry="2.8" fill="#E9F3EF" />
-            <path d="M16 52C22 50.5 28 53.5 34 52C40 50.5 45 53 50 52" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M21 56.5C27 55.5 35 57.5 43 56" stroke="#E9F3EF" stroke-width="1.4" stroke-linecap="round" />
-
-            <!-- Bebatuan Depan -->
-            <path d="M2 46C9 45 15 48 18 53L13 61H2V46Z" fill="#2A4735" />
-            <path d="M62 46C55 45 49 48 46 53L51 61H62V46Z" fill="#2A4735" />
-
-            <!-- Daun Pakis Atas -->
-            <path d="M5 17C11 11 18 10 24 12" stroke="#163827" stroke-width="2" stroke-linecap="round" />
-            <path d="M9 14L7 9M13 12L12 7M17 11L17 6M21 11L22 7" stroke="#163827" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M10 15L12 20M14 13L16 18M18 12L20 17" stroke="#163827" stroke-width="1.6" stroke-linecap="round" />
-
-            <path d="M59 17C53 11 46 10 40 12" stroke="#163827" stroke-width="2" stroke-linecap="round" />
-            <path d="M55 14L57 9M51 12L52 7M47 11L47 6M43 11L42 7" stroke="#163827" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M54 15L52 20M50 13L48 18M46 12L44 17" stroke="#163827" stroke-width="1.6" stroke-linecap="round" />
-
-            <!-- Daun Pakis Bawah -->
-            <path d="M4 35C10 34 15 36 18 40" stroke="#163827" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M8 34L7 30M12 35L12 31M15 37L16 33" stroke="#163827" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M60 35C54 34 49 36 46 40" stroke="#163827" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M56 34L57 30M52 35L52 31M49 37L48 33" stroke="#163827" stroke-width="1.5" stroke-linecap="round" />
-        </g>
-
-        <!-- Bingkai Luar -->
-        <rect x="3" y="3" width="58" height="58" rx="14" stroke="#163827" stroke-width="3.2" />
-    </svg>
-
-    <!-- Teks Brand -->
-    <span style="display: flex; flex-direction: column; line-height: 1.08;">
-        <span style="font-family: 'Newsreader', 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: #163827; letter-spacing: -0.02em; white-space: nowrap;">
-            Curug Bayan
-        </span>
-        <span style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 9px; font-weight: 700; color: #B6822A; letter-spacing: 0.2em; text-transform: uppercase; margin-top: 3px; white-space: nowrap;">
-            &bull; BATURRADEN &bull;
-        </span>
-    </span>
-</a>
+@extends('layouts.base')
+@section('body-class', 'dashboard-body')
+@section('body')
+@php
+    $account = auth()->user();
+    $role = $account->role;
+    $roleNames = \App\Support\Labels::ROLES;
+    $links = match ($role) {
+        'pengunjung' => [
+            ['house', 'Beranda', 'pengunjung.home'], ['ticket-plus', 'Beli Tiket', 'pengunjung.book'],
+            ['ticket', 'Tiket Saya', 'pengunjung.tickets'], ['utensils', 'Makanan & Minuman', 'pengunjung.food'],
+            ['waves', 'Kondisi Curug', 'pengunjung.conditions'], ['messages-square', 'Komentar', 'pengunjung.comments'],
+        ],
+        'loket' => [
+            ['layout-dashboard', 'Dashboard', 'loket.home'], ['list-ordered', 'Rekap Transaksi', 'loket.recap'],
+            ['ticket', 'Data Pemesanan Tiket', 'loket.bookings'], ['badge-check', 'Verifikasi Pembayaran', 'loket.verify'],
+            ['users-round', 'Data Pengunjung', 'loket.visitors'],
+        ],
+        'manajer' => [
+            ['layout-dashboard', 'Dashboard', 'manajer.home'], ['chart-no-axes-combined', 'Data Penjualan', 'manajer.sales'],
+            ['clipboard-list', 'Laporan Transaksi', 'manajer.reports'], ['users-round', 'Data Pengunjung', 'manajer.visitors'],
+            ['ticket', 'Pengelolaan Tiket', 'manajer.catalog.tickets'], ['store', 'Pengelolaan Warung', 'manajer.catalog.food'],
+            ['waves', 'Informasi Kondisi Curug', 'manajer.conditions'], ['messages-square', 'Komentar Pengunjung', 'manajer.comments'],
+            ['rotate-ccw', 'Pengembalian Dana', 'manajer.refunds'], ['settings', 'Pengaturan Website', 'manajer.settings'],
+        ],
+    };
+    $links[] = ['user-round', $role === 'pengunjung' ? 'Akun' : 'Profil', 'profile'];
+@endphp
+<div class="dash-shell">
+    <aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="dashboard-menu" aria-labelledby="dashboard-menu-label">
+        <div class="sidebar-brand"><x-brand /><button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#dashboard-menu" aria-label="Tutup menu"></button></div>
+        <span class="sidebar-label" id="dashboard-menu-label">{{ $roleNames[$role] }}</span>
+        <nav aria-label="Menu akun">
+            @foreach($links as [$icon, $text, $route])
+                @php($active = request()->routeIs($route, $route . '.*') || ($route === 'manajer.catalog.food' && request()->routeIs('manajer.catalog.stall', 'manajer.catalog.stall.*')))
+                <a href="{{ route($route) }}" @class(['side-link', 'selected' => $active]) @if($active) aria-current="page" @endif>
+                    <i data-lucide="{{ $icon }}" aria-hidden="true"></i>{{ $text }}
+                </a>
+            @endforeach
+        </nav>
+        <form action="{{ route('logout') }}" method="post" class="sidebar-exit">@csrf
+            <button class="side-link" type="submit"><i data-lucide="log-out" aria-hidden="true"></i> Keluar</button>
+        </form>
+    </aside>
+    <div class="dash-main">
+        <header class="dash-top">
+            <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashboard-menu" aria-controls="dashboard-menu"><i data-lucide="menu" aria-hidden="true"></i> Menu</button>
+            <a class="dash-public" href="{{ route('landing') }}"><i data-lucide="move-up-right" aria-hidden="true"></i> Situs wisata</a>
+            <a class="account-chip" href="{{ route('profile') }}"><span aria-hidden="true">{{ mb_strtoupper(mb_substr($account->name, 0, 1)) }}</span><strong>{{ $account->name }}</strong></a>
+        </header>
+        <main class="dash-content" id="main">
+            <x-notice />
+            @yield('content')
+        </main>
+    </div>
+</div>
+@endsection

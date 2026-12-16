@@ -32,10 +32,12 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('pengunjung')->name('pengunjung.')->middleware('role:pengunjung')->group(function () {
         Route::get('/', [VisitController::class, 'dashboard'])->name('home');
+        Route::get('/kondisi-curug', [VisitController::class, 'conditionsPage'])->name('conditions');
         Route::get('/beli-tiket', [TicketController::class, 'create'])->name('book');
         Route::post('/beli-tiket', [TicketController::class, 'store'])->block()->name('book.store');
         Route::get('/tiket', [TicketController::class, 'index'])->name('tickets');
         Route::get('/tiket/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+        Route::post('/tiket/{ticket}/qris-demo', [TicketController::class, 'completeDemoPayment'])->name('tickets.qris-demo');
         Route::get('/tiket/{ticket}/pdf', [TicketController::class, 'pdf'])->name('tickets.pdf');
         Route::post('/tiket/{ticket}/bukti', [TicketController::class, 'proof'])->name('tickets.proof');
         Route::post('/tiket/{ticket}/batal', [TicketController::class, 'cancel'])->name('tickets.cancel');

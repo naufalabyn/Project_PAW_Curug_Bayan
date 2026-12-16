@@ -18,6 +18,21 @@
                     <div><label class="form-label" for="proof">Bukti transfer (JPG, PNG, atau PDF, maks. 5 MB)</label><input class="form-control" id="proof" name="proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required></div>
                     <div><button class="btn btn-primary" type="submit">Kirim bukti transfer</button></div>
                 </form>
+            @elseif($ticket->isDemoPayment())
+                @if($demoPaymentQr)
+                    <section class="demo-payment stack" aria-labelledby="demo-payment-title">
+                        <h3 id="demo-payment-title">Pembayaran QRIS Demo</h3>
+                        <p>Pindai dengan kamera untuk melihat isi kode contoh, lalu klik tombol di bawah untuk menyelesaikan simulasi.</p>
+                        <img class="ticket-qr" width="200" height="200" src="{{ $demoPaymentQr }}" alt="Kode QR pembayaran simulasi untuk {{ $ticket->code }}">
+                        <strong>Nominal simulasi {{ \App\Support\Labels::rupiah($ticket->total) }}</strong>
+                        <form method="post" action="{{ route('pengunjung.tickets.qris-demo', $ticket) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-primary">Simulasikan pembayaran</button>
+                        </form>
+                    </section>
+                @else
+                    <p>Pembayaran QRIS Demo sedang dinonaktifkan.</p>
+                @endif
             @else
                 <p>Tunjukkan kode booking kepada petugas dan selesaikan pembayaran di loket.</p>
             @endif
@@ -37,6 +52,7 @@
         @endphp
         <div><x-status :value="$ticketState" :label="$ticketLabel" /></div>
         @if($qr)
+            @if($ticket->isDemoPayment())<p>Tiket simulasi untuk demonstrasi.</p>@endif
             <img class="ticket-qr" width="200" height="200" src="{{ $qr }}" alt="Kode QR tiket {{ $ticket->code }}">
             <p>{{ $ticket->redeemed_at ? 'Tiket telah digunakan.' : 'Tunjukkan kode QR ini kepada petugas saat tiba.' }}</p>
             <a class="btn btn-primary" href="{{ route('pengunjung.tickets.pdf', $ticket) }}"><i data-lucide="download" aria-hidden="true"></i> Unduh tiket PDF</a>
@@ -56,7 +72,7 @@
             <div><a class="btn btn-outline-primary" href="{{ route('refund.proof', $ticket->refund) }}">Unduh bukti pengembalian</a></div>
         @endif
     </section>
-@elseif($ticket->status === 'success' && !$ticket->redeemed_at)
+@elseif($ticket->canRequestRefund())
     <section class="surface mt-4">
         <details @if(old('reason')) open @endif>
             <summary>Ajukan pengembalian dana</summary>
