@@ -155,8 +155,8 @@
 
                 @if($isDemoOrder)
                     <p class="alert alert-info">
-                        Mode Demo aktif. Pesanan akan diarahkan
-                        ke halaman pratinjau, bukan WhatsApp asli.
+                        Pesanan akan diarahkan
+                        ke halaman pratinjau.
                     </p>
                 @else
                     <p>

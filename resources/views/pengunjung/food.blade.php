@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 @section('title', 'Makanan & Minuman')
 @section('content')
-<x-heading title="Makanan &amp; Minuman" description="Pilih warung, susun pesanan, lalu konfirmasi melalui WhatsApp." />
+<x-heading title="Makanan & Minuman" description="Pilih warung, pesan sesuai seleramu, lalu konfirmasi melalui WhatsApp." />
 <section class="menu-grid">
     @forelse($stalls as $stall)
         <article class="surface stack">

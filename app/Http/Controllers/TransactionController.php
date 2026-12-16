@@ -7,7 +7,9 @@ use App\Support\DemoCheckout;
 use App\Support\Labels;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -39,12 +41,6 @@ class TransactionController extends Controller
             'payment',
         ])->latest('id');
 
-        /*
-         * Halaman penjualan manajer:
-         * - Hanya transaksi berhasil.
-         * - Tidak menampilkan transaksi QRIS Demo
-         *   selama mode Demo sedang aktif.
-         */
         if ($page === 'sales') {
             $query->where('status', 'success');
 
@@ -59,11 +55,6 @@ class TransactionController extends Controller
             }
         }
 
-        /*
-         * Halaman verifikasi loket:
-         * - Pembayaran transfer yang menunggu verifikasi.
-         * - Pembayaran tunai yang belum dibayar.
-         */
         elseif ($page === 'verify') {
             $query->where(
                 fn ($review) => $review
@@ -128,15 +119,13 @@ class TransactionController extends Controller
             );
     }
 
-    /**
-     * Menampilkan daftar transaksi dan ringkasan penjualan.
-     */
-    public function listing(Request $request, string $page)
+        public function listing(Request $request, string $page)
     {
         $query = $this->query($request, $page);
 
         $paid = (clone $query)
             ->reorder()
+            ->realPayments()
             ->where('status', 'success');
 
         return view('loket.transactions', [
@@ -152,9 +141,6 @@ class TransactionController extends Controller
         ]);
     }
 
-    /**
-     * Menampilkan detail transaksi.
-     */
     public function detail(TicketOrder $ticket)
     {
         return view('loket.transaction', [
@@ -167,25 +153,22 @@ class TransactionController extends Controller
         ]);
     }
 
-    /**
-     * Mengunduh bukti pembayaran.
-     */
     public function paymentProof(TicketOrder $ticket)
     {
         $path = $ticket->payment?->proof_path;
 
         abort_unless($path, 404);
 
-        return Storage::disk('local')->download(
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download(
             $path,
-            'Pembayaran-'.$ticket->code.'.'
-                .pathinfo($path, PATHINFO_EXTENSION)
+            'Pembayaran-' . $ticket->code . '.'
+                . pathinfo($path, PATHINFO_EXTENSION)
         );
     }
 
-    /**
-     * Memverifikasi pembayaran oleh petugas loket.
-     */
     public function verify(Request $request, TicketOrder $ticket)
     {
         $data = $request->validate([
@@ -246,9 +229,6 @@ class TransactionController extends Controller
         );
     }
 
-    /**
-     * Membuka detail transaksi berdasarkan kode.
-     */
     public function scan(string $code)
     {
         $ticket = TicketOrder::where('code', $code)
@@ -260,9 +240,6 @@ class TransactionController extends Controller
         );
     }
 
-    /**
-     * Menandai tiket sudah digunakan.
-     */
     public function redeem(Request $request, TicketOrder $ticket)
     {
         $request->validate([
@@ -276,7 +253,7 @@ class TransactionController extends Controller
             abort_unless(
                 $order->canIssue()
                 && ! $order->redeemed_at
-                && $order->visit_date->isToday(),
+                && Carbon::parse($order->visit_date)->isToday(),
                 409
             );
 
@@ -291,9 +268,6 @@ class TransactionController extends Controller
         );
     }
 
-    /**
-     * Mengambil data transaksi untuk laporan.
-     */
     private function rows(Request $request, string $page)
     {
         $query = $this->query($request, $page);
@@ -307,9 +281,6 @@ class TransactionController extends Controller
         return $query->get();
     }
 
-    /**
-     * Mengunduh laporan transaksi dalam bentuk PDF.
-     */
     public function pdf(Request $request, string $page)
     {
         return Pdf::loadView(
@@ -323,9 +294,6 @@ class TransactionController extends Controller
             ->download('laporan-curug-bayan.pdf');
     }
 
-    /**
-     * Mengunduh laporan transaksi dalam bentuk Excel.
-     */
     public function excel(Request $request, string $page)
     {
         $orders = $this->rows($request, $page);

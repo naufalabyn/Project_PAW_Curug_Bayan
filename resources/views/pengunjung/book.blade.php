@@ -137,26 +137,19 @@
                                 old('method') === \App\Support\DemoCheckout::QRIS
                             )
                         >
-                            QRIS Demo (Simulasi)
+                            QRIS
                         </option>
                     @endif
 
                 </select>
             </div>
 
-            @if($demoEnabled)
-                <div class="small text-muted">
-                    QRIS Demo merupakan metode simulasi untuk pengujian.
-                    Pembayaran ini tidak memproses transaksi uang sungguhan.
-                </div>
-            @endif
-
         </section>
 
         <aside class="surface stack order-summary">
 
             <span class="icon-tile">
-                <span class="icon-symbol" aria-hidden="true">✦</span>
+                <x-icon name="ticket" size="20" />
             </span>
 
             <h2>Ringkasan pesanan</h2>

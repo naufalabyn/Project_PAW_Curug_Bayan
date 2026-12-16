@@ -40,7 +40,9 @@ class TicketOrder extends Model
 
     public function scopeRealPayments(Builder $query): Builder
     {
-        return $query->whereHas('payment', fn (Builder $payment) => $payment->where('method', '!=', DemoCheckout::QRIS));
+        return $query->whereHas('payment', function ($payment) {
+        $payment->where('method', '!=', DemoCheckout::QRIS);
+        });
     }
 
     public function isDemoPayment(): bool

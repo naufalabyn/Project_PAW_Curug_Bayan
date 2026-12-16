@@ -45,28 +45,22 @@
     @if($demo)
 
         <div class="alert alert-info">
-            <strong>Simulasi WhatsApp</strong>
+            <strong>WhatsApp</strong>
 
             <p class="mb-0">
-                Pesanan berhasil dibuat dalam mode demonstrasi.
-                Tidak ada pesan yang benar-benar dikirim ke WhatsApp.
+                Pesanan berhasil dibuat.
             </p>
         </div>
 
         <h3>Pratinjau pesan</h3>
 
         <p>
-            Berikut adalah pesan yang akan dikirimkan kepada pihak warung
-            apabila menggunakan WhatsApp sebenarnya.
+            Berikut adalah pesan yang akan dikirimkan kepada pihak warung.
         </p>
 
         <div class="surface preline">
             {{ $message }}
         </div>
-
-        <p class="text-muted">
-            Ini hanya pratinjau pesan untuk keperluan pengujian sistem.
-        </p>
 
     @else
 

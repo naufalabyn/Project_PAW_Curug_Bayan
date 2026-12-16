@@ -2,7 +2,7 @@
 @section('title', 'Pengelolaan Warung')
 @section('content')
 <x-heading title="Pengelolaan warung" description="Kelola daftar warung, foto, menu, dan ketersediaan produk.">
-    <a class="btn btn-primary" href="{{ route('manajer.catalog.stall') }}"><i data-lucide="plus" aria-hidden="true"></i> Tambah warung</a>
+    <a class="btn btn-primary" href="{{ route('manajer.catalog.stall') }}"><x-icon name="plus" /> Tambah warung</a>
 </x-heading>
 <section class="surface stack">
     <h2>Daftar warung</h2>

@@ -6,6 +6,7 @@ use App\Models\RefundRequest;
 use App\Models\TicketOrder;
 use App\Support\DemoCheckout;
 use App\Support\Labels;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -247,13 +248,13 @@ class RefundController extends Controller
             404
         );
 
-        return Storage::disk('local')->download(
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download(
             $refund->proof->path,
-            'Bukti-'.$refund->order->code.'.'
-                .pathinfo(
-                    $refund->proof->path,
-                    PATHINFO_EXTENSION
-                )
+            'Bukti-' . $refund->order->code . '.'
+                . pathinfo($refund->proof->path, PATHINFO_EXTENSION)
         );
     }
 }

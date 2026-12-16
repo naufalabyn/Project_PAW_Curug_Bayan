@@ -30,9 +30,6 @@ class TicketController extends Controller
         );
     }
 
-    /**
-     * Menampilkan daftar tiket milik pengunjung.
-     */
     public function index(Request $request)
     {
         return view('pengunjung.tickets', [
@@ -44,11 +41,10 @@ class TicketController extends Controller
         ]);
     }
 
-    /**
-     * Menampilkan halaman pembelian tiket.
-     */
     public function create()
     {
+        $checkoutKey = (string) Str::uuid();
+
         return view('pengunjung.book', [
             'categories' => TicketCategory::where('active', true)
                 ->orderBy('name')
@@ -56,16 +52,12 @@ class TicketController extends Controller
 
             'settings' => WebsiteSetting::current(),
 
-            'checkoutKey' => (string) Str::uuid(),
-
-            // Status Demo Checkout dikirim ke halaman Blade.
             'demoEnabled' => DemoCheckout::enabled(),
+
+            'checkoutKey' => $checkoutKey,
         ]);
     }
 
-    /**
-     * Menyimpan pesanan tiket.
-     */
     public function store(Request $request)
     {
         $settings = WebsiteSetting::current();
@@ -76,28 +68,21 @@ class TicketController extends Controller
             ]);
         }
 
-        // Metode pembayaran yang tersedia secara default.
         $allowedMethods = ['cash'];
 
-        // Transfer hanya tersedia jika informasi rekening sudah diatur.
         if ($settings->bank_details) {
             $allowedMethods[] = 'transfer';
         }
 
-        // QRIS Demo hanya boleh digunakan saat Demo Checkout aktif.
         if (DemoCheckout::enabled()) {
             $allowedMethods[] = DemoCheckout::QRIS;
         }
 
         $data = $request->validate([
             'visit_date' => 'required|date_format:Y-m-d|after_or_equal:today',
-
             'category' => 'required|integer',
-
             'quantity' => 'required|integer|min:1|max:50',
-
             'checkout_key' => 'required|uuid',
-
             'method' => [
                 'required',
                 Rule::in($allowedMethods),
@@ -115,7 +100,6 @@ class TicketController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Mencegah pesanan ganda akibat pengiriman formulir berulang.
             $existing = $request->user()
                 ->ticketOrders()
                 ->where('checkout_key', $data['checkout_key'])
@@ -170,14 +154,10 @@ class TicketController extends Controller
             ->with('success', 'Pesanan tiket dibuat.');
     }
 
-    /**
-     * Menyelesaikan simulasi pembayaran QRIS Demo.
-     */
     public function completeDemoPayment(
         Request $request,
         TicketOrder $ticket
     ) {
-        // Endpoint tidak dapat digunakan jika Demo Checkout dinonaktifkan.
         abort_unless(DemoCheckout::enabled(), 404);
 
         $this->authorizeOwner($request, $ticket);
@@ -186,12 +166,6 @@ class TicketController extends Controller
             $ticket->payment?->method === DemoCheckout::QRIS,
             404
         );
-
-        // Jika sudah berhasil, jangan memproses pembayaran ulang.
-        if ($ticket->status === 'success') {
-            return redirect()
-                ->route('pengunjung.tickets.show', $ticket);
-        }
 
         $request->validate([
             'qris_consent' => 'accepted',
@@ -211,12 +185,7 @@ class TicketController extends Controller
                 404
             );
 
-            if ($order->status === 'success') {
-                return;
-            }
-
             abort_unless($order->status === 'unpaid', 409);
-
             abort_if($order->redeemed_at, 409);
 
             $order->update([
@@ -228,13 +197,10 @@ class TicketController extends Controller
             ->route('pengunjung.tickets.show', $ticket)
             ->with(
                 'success',
-                'Pembayaran QRIS Demo berhasil disimulasikan.'
+                'Pembayaran QRIS berhasil.'
             );
     }
 
-    /**
-     * Menampilkan detail tiket dan QR.
-     */
     public function show(Request $request, TicketOrder $ticket)
     {
         $this->authorizeOwner($request, $ticket);
@@ -246,25 +212,15 @@ class TicketController extends Controller
             'refund.proof',
         ]);
 
-        // QR dapat ditampilkan untuk simulasi QRIS yang masih unpaid.
-        $isDemoQris = DemoCheckout::enabled()
-            && $ticket->status === 'unpaid'
-            && $ticket->payment?->method === DemoCheckout::QRIS;
-
-        $qr = ($ticket->canIssue() || $isDemoQris)
-            ? TicketQr::image($ticket)
-            : null;
-
         return view('pengunjung.ticket', [
             'ticket' => $ticket,
-            'qr' => $qr,
+            'qr' => $ticket->canIssue()
+                ? TicketQr::image($ticket)
+                : null,
             'settings' => WebsiteSetting::current(),
         ]);
     }
 
-    /**
-     * Mengunduh tiket dalam bentuk PDF.
-     */
     public function pdf(Request $request, TicketOrder $ticket)
     {
         $this->authorizeOwner($request, $ticket);
@@ -284,9 +240,6 @@ class TicketController extends Controller
         ])->download($ticket->code . '.pdf');
     }
 
-    /**
-     * Mengunggah bukti pembayaran transfer.
-     */
     public function proof(Request $request, TicketOrder $ticket)
     {
         $this->authorizeOwner($request, $ticket);
@@ -298,7 +251,6 @@ class TicketController extends Controller
 
         $data = $request->validate([
             'proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-
             'reference' => 'required|string|max:100',
         ]);
 
@@ -319,7 +271,6 @@ class TicketController extends Controller
                 abort_unless($order->status === 'unpaid', 409);
 
                 $payment = $order->payment;
-
                 $previousPath = $payment->proof_path;
 
                 $payment->update([
@@ -350,9 +301,6 @@ class TicketController extends Controller
         );
     }
 
-    /**
-     * Membatalkan pesanan tiket yang belum dibayar.
-     */
     public function cancel(Request $request, TicketOrder $ticket)
     {
         $request->validate([

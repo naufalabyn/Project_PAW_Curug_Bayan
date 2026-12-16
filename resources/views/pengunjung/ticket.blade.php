@@ -19,23 +19,13 @@
 
         @if($ticket->status === 'unpaid')
 
-            {{-- PEMBAYARAN QRIS DEMO --}}
+            {{-- PEMBAYARAN QRIS --}}
             @if(
                 $ticket->payment &&
                 $ticket->payment->method === \App\Support\DemoCheckout::QRIS
             )
 
                 @if(\App\Support\DemoCheckout::enabled())
-
-                    <div class="alert alert-info">
-                        <strong>Mode QRIS Demo</strong>
-
-                        <p class="mb-0">
-                            Ini merupakan simulasi pembayaran untuk
-                            pengujian sistem. Tidak ada uang yang
-                            benar-benar ditransfer.
-                        </p>
-                    </div>
 
                     <form
                         method="POST"
@@ -52,19 +42,18 @@
                                 required
                             >
 
-                            Saya menyetujui penyelesaian pembayaran
-                            dalam mode simulasi.
+                            Saya menyetujui penyelesaian pembayaran.
                         </label>
 
                         <button type="submit" class="btn btn-primary">
-                            Simulasikan pembayaran
+                            Selesaikan pembayaran
                         </button>
                     </form>
 
                 @else
 
                     <div class="alert alert-warning">
-                        Fitur QRIS Demo sedang tidak tersedia.
+                        Fitur QRIS sedang tidak tersedia.
                         Silakan hubungi pengelola.
                     </div>
 
@@ -200,14 +189,7 @@
         @if($qr)
 
             @if($ticket->isDemoPayment())
-                <div class="alert alert-info">
-                    <strong>Tiket simulasi</strong>
 
-                    <p class="mb-0">
-                        QR ini ditampilkan untuk keperluan demonstrasi
-                        pembayaran QRIS.
-                    </p>
-                </div>
             @elseif(!$ticket->canIssue())
                 <div class="alert alert-info">
                     QR pembayaran ditampilkan untuk proses simulasi.
@@ -227,7 +209,7 @@
                     ? 'Tiket telah digunakan.'
                     : ($ticket->canIssue()
                         ? 'Tunjukkan kode QR ini kepada petugas saat tiba.'
-                        : 'Selesaikan simulasi pembayaran terlebih dahulu untuk menerbitkan tiket.')
+                        : 'Selesaikan pembayaran terlebih dahulu untuk menerbitkan tiket.')
                 }}
             </p>
 
@@ -238,7 +220,7 @@
                     class="btn btn-primary"
                     href="{{ route('pengunjung.tickets.pdf', $ticket) }}"
                 >
-                    <span class="icon-symbol" aria-hidden="true">↓</span>
+                    <x-icon name="download" size="18" />
                     Unduh tiket PDF
                 </a>
 

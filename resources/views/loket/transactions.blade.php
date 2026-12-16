@@ -1,17 +1,51 @@
 @extends('layouts.dashboard')
 @php
-    $titles = ['recap' => 'Rekap transaksi', 'bookings' => 'Data pemesanan tiket', 'verify' => 'Verifikasi pembayaran', 'sales' => 'Data penjualan', 'reports' => 'Laporan transaksi'];
+    $titles = [
+        'recap' => 'Rekap transaksi',
+        'bookings' => 'Data pemesanan tiket',
+        'verify' => 'Verifikasi pembayaran',
+        'sales' => 'Data penjualan',
+        'reports' => 'Laporan transaksi',
+    ];
+
+    $pageKey = is_string($page ?? null) ? $page : 'recap';
+
+    $pageTitle = $titles[$pageKey] ?? 'Rekap transaksi';
+
     $role = auth()->user()->role;
-    $canExport = in_array($page, ['recap', 'sales', 'reports'], true);
-    $route = $role . '.' . $page;
-    $filters = request()->only('q', 'date', 'month', 'year', 'status');
+
+    $canExport = in_array(
+        $pageKey,
+        ['recap', 'sales', 'reports'],
+        true
+    );
+
+    $route = $role . '.' . $pageKey;
+
+    $filters = request()->only(
+        'q',
+        'date',
+        'month',
+        'year',
+        'status'
+    );
 @endphp
-@section('title', $titles[$page])
+@section('title', $pageTitle)
 @section('content')
-<x-heading :title="$titles[$page]">
+
+<x-heading :title="$pageTitle">
     @if($canExport)
-        <a class="btn btn-outline-primary" href="{{ route($route.'.pdf', $filters) }}"><i data-lucide="file-text" aria-hidden="true"></i> Ekspor PDF</a>
-        @if($role === 'manajer')<a class="btn btn-outline-primary" href="{{ route($route.'.excel', $filters) }}"><i data-lucide="sheet" aria-hidden="true"></i> Ekspor Excel</a>@endif
+        <a class="btn btn-outline-primary"
+           href="{{ route($route . '.pdf', $filters) }}">
+            <x-icon name="file-text" /> Ekspor PDF
+        </a>
+
+        @if($role === 'manajer')
+            <a class="btn btn-outline-primary"
+               href="{{ route($route . '.excel', $filters) }}">
+                <x-icon name="sheet" /> Ekspor Excel
+            </a>
+        @endif
     @endif
 </x-heading>
 @if($page === 'sales')
