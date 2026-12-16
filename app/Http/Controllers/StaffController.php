@@ -12,17 +12,20 @@ class StaffController extends Controller
     public function dashboard()
     {
         $orders = TicketOrder::query();
-        $paid = (clone $orders)->where('status', 'success');
+        $paid = (clone $orders)->realPayments()->where('status', 'success');
         $start = today()->subDays(6);
         $daily = (clone $orders)->where('created_at', '>=', $start)
-            ->selectRaw("DATE(created_at) as day, COUNT(*) as transactions, SUM(CASE WHEN status = 'success' THEN total ELSE 0 END) as revenue")
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as transactions')
+            ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
+        $dailyRevenue = (clone $paid)->where('created_at', '>=', $start)
+            ->selectRaw('DATE(created_at) as day, SUM(total) as revenue')
             ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
         $chart = ['labels' => [], 'transactions' => [], 'revenue' => []];
         foreach (CarbonPeriod::create($start, today()) as $day) {
             $entry = $daily->get($day->toDateString());
             $chart['labels'][] = $day->format('d/m');
             $chart['transactions'][] = (int) ($entry?->transactions ?? 0);
-            $chart['revenue'][] = (int) ($entry?->revenue ?? 0);
+            $chart['revenue'][] = (int) ($dailyRevenue->get($day->toDateString())?->revenue ?? 0);
         }
 
         return view('loket.home', [

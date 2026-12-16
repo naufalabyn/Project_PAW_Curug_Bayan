@@ -7,7 +7,7 @@
     $book = $visitor ? route('pengunjung.book') : (auth()->check() ? route('dashboard') : route('login'));
 @endphp
 <div class="site-container">
-    <section class="landing-hero" aria-labelledby="hero-title">
+    <section class="landing-hero" id="beranda" aria-labelledby="hero-title">
         <img src="{{ asset('images/curug-bayan.jpg') }}" width="864" height="1152" alt="Air terjun Curug Bayan mengalir ke kolam berbatu di Ketenger" fetchpriority="high">
         <div class="hero-content">
             <p class="hero-location"><i data-lucide="map-pin" aria-hidden="true"></i> Ketenger, Baturraden</p>
@@ -23,16 +23,16 @@
     </section>
 
     <section class="snapshot" aria-labelledby="snapshot-title">
-        <div class="section-line"><div><h2 id="snapshot-title">Kondisi Curug Bayan</h2><p>Pembaruan dari pengelola wisata</p></div><a href="{{ route('conditions') }}" class="text-link">Lihat detail <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
-        <x-conditions :water="$water" :density="$density" />
+        <div class="section-line" data-reveal><div><h2 id="snapshot-title">Kondisi Curug Bayan</h2><p>Pembaruan dari pengelola wisata</p></div><a href="{{ route('conditions') }}" class="text-link">Lihat detail <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+        <div data-reveal><x-conditions :water="$water" :density="$density" /></div>
     </section>
 
     <section class="about" id="tentang" aria-labelledby="about-title">
-        <figure>
+        <figure data-reveal>
             <img src="{{ asset('images/kawasan-bayan.jpg') }}" width="840" height="1120" alt="Air terjun dan tebing berbatu di Curug Bayan" loading="lazy">
             <figcaption><a href="https://commons.wikimedia.org/wiki/File:Curug_Bayan_(2026)_03.jpg">Foto oleh Medelam</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
         </figure>
-        <div>
+        <div data-reveal>
             <p class="section-kicker">DESA KETENGER · BANYUMAS</p>
             <h2 id="about-title">Air terjun di lereng<br>Gunung Slamet</h2>
             <p>Curug Bayan berada di Desa Ketenger, Kecamatan Baturraden. Air dari mata air Gunung Slamet jatuh dari ketinggian sekitar tujuh meter ke kolam berbatu di bawahnya.</p>
@@ -44,8 +44,8 @@
         </div>
     </section>
     <section class="services" aria-labelledby="services-title">
-        <div class="section-line"><div><p class="section-kicker">RENCANAKAN KUNJUNGAN</p><h2 id="services-title">Layanan pengunjung</h2></div></div>
-        <div class="service-grid">
+        <div class="section-line" data-reveal><div><p class="section-kicker">RENCANAKAN KUNJUNGAN</p><h2 id="services-title">Layanan pengunjung</h2></div></div>
+        <div class="service-grid" data-reveal>
             <a href="{{ $book }}"><i data-lucide="ticket" aria-hidden="true"></i><strong>Pemesanan tiket</strong><span>Pilih tanggal dan kategori.</span></a>
             <a href="{{ route('menu') }}"><i data-lucide="utensils" aria-hidden="true"></i><strong>Makanan &amp; minuman</strong><span>Lihat menu warung.</span></a>
             <a href="{{ route('conditions') }}"><i data-lucide="waves" aria-hidden="true"></i><strong>Kondisi curug</strong><span>Cek catatan pengelola.</span></a>

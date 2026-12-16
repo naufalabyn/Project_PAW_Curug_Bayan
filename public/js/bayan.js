@@ -4,6 +4,84 @@ const rupiah = new Intl.NumberFormat('id-ID', {
 
 window.lucide?.createIcons();
 
+const landingNav = document.querySelector('[data-landing-nav]');
+if (landingNav) {
+    const sectionLinks = [...landingNav.querySelectorAll('[data-section-link]')];
+    const sections = sectionLinks.map((link) => document.getElementById(link.dataset.sectionLink));
+    const header = landingNav.closest('.site-header');
+    const mobileMenu = landingNav.closest('.navbar-collapse');
+    let navFrame = 0;
+
+    const highlight = (index) => {
+        sectionLinks.forEach((link, position) => {
+            link.classList.toggle('active', position === index);
+            if (position === index) {
+                link.setAttribute('aria-current', index === 0 ? 'page' : 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const updateSection = () => {
+        const headerOffset = window.getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+        const line = headerOffset + 50;
+        let active = 0;
+        sections.forEach((section, index) => {
+            if (section && section.getBoundingClientRect().top <= line) active = index;
+        });
+        const pageBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
+        if (pageBottom && window.location.hash === '#fasilitas') active = 2;
+        highlight(active);
+    };
+
+    const queueUpdate = () => {
+        if (navFrame) return;
+        navFrame = window.requestAnimationFrame(() => {
+            navFrame = 0;
+            updateSection();
+        });
+    };
+
+    for (const link of sectionLinks.slice(1)) {
+        link.addEventListener('click', (event) => {
+            if (!mobileMenu.classList.contains('show') || !window.bootstrap
+                || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+            event.preventDefault();
+            mobileMenu.addEventListener('hidden.bs.collapse', () => {
+                const section = document.getElementById(link.dataset.sectionLink);
+                if (window.location.hash === link.hash) section?.scrollIntoView();
+                else window.location.hash = link.hash;
+                queueUpdate();
+            }, { once: true });
+            bootstrap.Collapse.getOrCreateInstance(mobileMenu, { toggle: false }).hide();
+        });
+    }
+
+    window.addEventListener('scroll', queueUpdate, { passive: true });
+    window.addEventListener('resize', queueUpdate);
+    window.addEventListener('hashchange', queueUpdate);
+    window.addEventListener('load', queueUpdate);
+    queueUpdate();
+}
+
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.remove('reveal-pending');
+            observer.unobserve(entry.target);
+        }
+    }, { rootMargin: '0px 0px -18px 0px', threshold: 0.08 });
+
+    for (const element of document.querySelectorAll('[data-reveal]')) {
+        if (element.getBoundingClientRect().top < window.innerHeight - 18) continue;
+        element.classList.add('reveal-pending');
+        revealObserver.observe(element);
+    }
+}
+
 const booking = document.querySelector('[data-booking]');
 if (booking) {
     const category = booking.elements.category;

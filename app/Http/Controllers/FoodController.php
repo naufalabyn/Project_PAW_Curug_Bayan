@@ -6,6 +6,7 @@ use App\Models\FoodOrder;
 use App\Models\Stall;
 use App\Models\WebsiteSetting;
 use App\Support\BookingCode;
+use App\Support\DemoCheckout;
 use App\Support\Labels;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,10 +26,13 @@ class FoodController extends Controller
     {
         abort_unless($stall->active, 404);
 
+        $whatsapp = $this->whatsappNumber();
+
         return view('pengunjung.stall', [
             'stall' => $stall->load(['products.category']),
             'cart' => $request->session()->get('food_cart.'.$stall->id, []),
-            'settings' => WebsiteSetting::current(),
+            'whatsapp' => $whatsapp,
+            'demoWhatsapp' => $whatsapp === DemoCheckout::WHATSAPP_NUMBER,
         ]);
     }
 
@@ -58,7 +62,7 @@ class FoodController extends Controller
     {
         $cartKey = 'food_cart.'.$stall->id;
         $quantities = $request->session()->get($cartKey, []);
-        $whatsapp = WebsiteSetting::current()->whatsapp_number;
+        $whatsapp = $this->whatsappNumber();
         if (! $quantities || ! $whatsapp) {
             throw ValidationException::withMessages(['quantities' => 'Simpan menu di keranjang dan pastikan layanan WhatsApp tersedia.']);
         }
@@ -81,16 +85,29 @@ class FoodController extends Controller
         });
         $request->session()->forget($cartKey);
 
+        if ($whatsapp === DemoCheckout::WHATSAPP_NUMBER) {
+            return redirect()->route('pengunjung.food.show', $order);
+        }
+
         return redirect()->away($this->whatsappUrl($order->load(['stall', 'details'])));
+    }
+
+    private function whatsappNumber(): ?string
+    {
+        return WebsiteSetting::current()->whatsapp_number ?: (DemoCheckout::enabled() ? DemoCheckout::WHATSAPP_NUMBER : null);
+    }
+
+    private function whatsappMessage(FoodOrder $order): string
+    {
+        $items = $order->details->map(fn ($item) => $item->quantity.' × '.$item->product_name)->implode("\n");
+
+        return "Halo, saya ingin mengonfirmasi pesanan {$order->code} di {$order->stall->name}.\n\n"
+            .$items."\n\nTotal ".Labels::rupiah($order->total);
     }
 
     private function whatsappUrl(FoodOrder $order): string
     {
-        $items = $order->details->map(fn ($item) => $item->quantity.' × '.$item->product_name)->implode("\n");
-        $message = "Halo, saya ingin mengonfirmasi pesanan {$order->code} di {$order->stall->name}.\n\n"
-            .$items."\n\nTotal ".Labels::rupiah($order->total);
-
-        return 'https://wa.me/'.$order->whatsapp_number.'?text='.rawurlencode($message);
+        return 'https://wa.me/'.$order->whatsapp_number.'?text='.rawurlencode($this->whatsappMessage($order));
     }
 
     public function show(Request $request, FoodOrder $foodOrder)
@@ -98,6 +115,12 @@ class FoodController extends Controller
         abort_unless($foodOrder->user_id === $request->user()->id, 404);
         $foodOrder->load(['stall', 'details']);
 
-        return view('pengunjung.food-order', ['order' => $foodOrder, 'whatsapp' => $this->whatsappUrl($foodOrder)]);
+        $demo = $foodOrder->whatsapp_number === DemoCheckout::WHATSAPP_NUMBER;
+
+        return view('pengunjung.food-order', [
+            'order' => $foodOrder,
+            'whatsapp' => $demo ? null : $this->whatsappUrl($foodOrder),
+            'demoMessage' => $demo ? $this->whatsappMessage($foodOrder) : null,
+        ]);
     }
 }

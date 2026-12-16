@@ -6,6 +6,7 @@ use App\Models\TicketCategory;
 use App\Models\TicketOrder;
 use App\Models\WebsiteSetting;
 use App\Support\BookingCode;
+use App\Support\DemoCheckout;
 use App\Support\Labels;
 use App\Support\TicketQr;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -26,7 +27,27 @@ class TicketController extends Controller
 
     public function create()
     {
-        return view('pengunjung.book', ['categories' => TicketCategory::where('active', true)->orderBy('name')->get(), 'settings' => WebsiteSetting::current(), 'checkoutKey' => (string) Str::uuid()]);
+        $settings = WebsiteSetting::current();
+
+        return view('pengunjung.book', [
+            'categories' => TicketCategory::where('active', true)->orderBy('name')->get(),
+            'settings' => $settings,
+            'checkoutKey' => (string) Str::uuid(),
+            'paymentMethods' => $this->paymentMethods($settings),
+        ]);
+    }
+
+    private function paymentMethods(WebsiteSetting $settings): array
+    {
+        $methods = ['cash'];
+        if ($settings->bank_details) {
+            $methods[] = 'transfer';
+        }
+        if (DemoCheckout::enabled()) {
+            $methods[] = DemoCheckout::QRIS;
+        }
+
+        return array_intersect_key(Labels::PAYMENTS, array_flip($methods));
     }
 
     public function store(Request $request)
@@ -41,7 +62,7 @@ class TicketController extends Controller
             'category' => 'required|integer',
             'quantity' => 'required|integer|min:1|max:50',
             'checkout_key' => 'required|uuid',
-            'method' => ['required', Rule::in($settings->bank_details ? array_keys(Labels::PAYMENTS) : ['cash'])],
+            'method' => ['required', Rule::in(array_keys($this->paymentMethods($settings)))],
         ]);
 
         $order = DB::transaction(function () use ($request, $data, $settings) {
@@ -87,7 +108,11 @@ class TicketController extends Controller
         $ticket->load(['details', 'user', 'payment', 'refund.proof']);
 
         return view('pengunjung.ticket', [
-            'ticket' => $ticket, 'qr' => $ticket->canIssue() ? TicketQr::image($ticket) : null,
+            'ticket' => $ticket,
+            'qr' => $ticket->canIssue() ? TicketQr::image($ticket) : null,
+            'demoPaymentQr' => $ticket->isDemoPayment() && $ticket->status === 'unpaid' && DemoCheckout::enabled()
+                ? TicketQr::demoPayment($ticket)
+                : null,
             'settings' => WebsiteSetting::current(),
         ]);
     }
@@ -132,6 +157,25 @@ class TicketController extends Controller
         }
 
         return back()->with('success', 'Bukti pembayaran dikirim ke petugas loket.');
+    }
+
+    public function completeDemoPayment(Request $request, TicketOrder $ticket)
+    {
+        $this->authorizeOwner($request, $ticket);
+        abort_unless(DemoCheckout::enabled() && $ticket->isDemoPayment(), 404);
+
+        DB::transaction(function () use ($ticket) {
+            $order = TicketOrder::lockForUpdate()->findOrFail($ticket->id);
+            if ($order->status === 'success') {
+                return;
+            }
+
+            abort_unless($order->status === 'unpaid', 409);
+            $order->payment()->update(['verified_at' => now()]);
+            $order->update(['status' => 'success']);
+        });
+
+        return redirect()->route('pengunjung.tickets.show', $ticket)->with('success', 'Pembayaran demo selesai. Tiket simulasi siap diunduh.');
     }
 
     public function cancel(Request $request, TicketOrder $ticket)

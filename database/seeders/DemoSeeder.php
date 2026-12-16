@@ -26,7 +26,6 @@ class DemoSeeder extends Seeder
         }
 
         TicketCategory::firstOrCreate(['name' => 'Reguler (Demo)'], ['price' => 15000]);
-        TicketCategory::firstOrCreate(['name' => 'Anak (Demo)'], ['price' => 10000]);
 
         $stall = Stall::firstOrCreate(['name' => 'Warung Bayan (Demo)'], [
             'description' => 'Katalog contoh untuk menguji alur pemesanan.',

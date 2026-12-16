@@ -7,6 +7,6 @@
     <div><dt>Pembayaran</dt><dd>{{ \App\Support\Labels::PAYMENTS[$ticket->payment->method] }}</dd></div>
     <div><dt>Total</dt><dd>{{ \App\Support\Labels::rupiah($ticket->total) }}</dd></div>
     <div><dt>Status transaksi</dt><dd><x-status :value="$ticket->status" :label="\App\Support\Labels::ORDERS[$ticket->status]" /></dd></div>
-    @if($ticket->payment->verified_at)<div><dt>Diverifikasi</dt><dd>{{ $ticket->payment->verified_at->format('d/m/Y H:i') }} WIB</dd></div>@endif
+    @if($ticket->payment->verified_at)<div><dt>{{ $ticket->isDemoPayment() ? 'Simulasi selesai' : 'Diverifikasi' }}</dt><dd>{{ $ticket->payment->verified_at->format('d/m/Y H:i') }} WIB</dd></div>@endif
     @if($ticket->redeemed_at)<div><dt>Tiket digunakan</dt><dd>{{ $ticket->redeemed_at->format('d/m/Y H:i') }} WIB</dd></div>@endif
 </dl>
