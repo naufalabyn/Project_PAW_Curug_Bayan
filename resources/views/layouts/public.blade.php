@@ -3,14 +3,15 @@
 <header class="site-header">
     <nav class="navbar navbar-expand-xl site-container" aria-label="Navigasi utama">
         <x-brand />
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-menu" aria-controls="public-menu" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i> Menu</button>
-        <div class="collapse navbar-collapse" id="public-menu">
-            <div class="navbar-nav mx-auto" @if(request()->routeIs('landing')) data-landing-nav @endif>
-                <a class="nav-link {{ request()->routeIs('landing') ? 'active' : '' }}" href="{{ route('landing') }}" data-section-link="beranda" @if(request()->routeIs('landing')) aria-current="page" @endif>Beranda</a>
-                <a class="nav-link" href="{{ route('landing') }}#tentang" data-section-link="tentang">Tentang Wisata</a>
-                <a class="nav-link" href="{{ route('landing') }}#fasilitas" data-section-link="fasilitas">Fasilitas</a>
-                <a class="nav-link {{ request()->routeIs('conditions') ? 'active' : '' }}" href="{{ route('conditions') }}" @if(request()->routeIs('conditions')) aria-current="page" @endif>Informasi Curug</a>
-                <a class="nav-link {{ request()->routeIs('menu') ? 'active' : '' }}" href="{{ route('menu') }}" @if(request()->routeIs('menu')) aria-current="page" @endif>Makanan &amp; Minuman</a>
+        <details class="public-menu" id="public-menu" open>
+            <summary class="navbar-toggler">Menu</summary>
+            <div class="navbar-collapse">
+            <div class="navbar-nav mx-auto">
+                <a class="nav-link {{ request()->routeIs('landing') ? 'active' : '' }}" href="{{ route('landing') }}">Beranda</a>
+                <a class="nav-link" href="{{ route('landing') }}#tentang">Tentang Wisata</a>
+                <a class="nav-link" href="{{ route('landing') }}#fasilitas">Fasilitas</a>
+                <a class="nav-link {{ request()->routeIs('conditions') ? 'active' : '' }}" href="{{ route('conditions') }}">Informasi Curug</a>
+                <a class="nav-link {{ request()->routeIs('menu') ? 'active' : '' }}" href="{{ route('menu') }}">Makanan &amp; Minuman</a>
             </div>
             <div class="nav-actions">
                 @auth
@@ -20,7 +21,8 @@
                     <a class="btn btn-primary" href="{{ route('register') }}">Daftar</a>
                 @endauth
             </div>
-        </div>
+            </div>
+        </details>
     </nav>
 </header>
 <main id="main">@yield('content')</main>

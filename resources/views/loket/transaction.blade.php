@@ -14,15 +14,19 @@
         @if($ticket->payment->reference)<p>Referensi pembayaran: {{ $ticket->payment->reference }}</p>@endif
         @if($ticket->payment->proof_path)<div><a class="btn btn-outline-primary" href="{{ route($role.'.transactions.proof', $ticket) }}">Unduh bukti transfer</a></div>@endif
         @if($role === 'loket' && ($cash || $transfer))
-            <form method="post" action="{{ route('loket.transactions.verify', $ticket) }}" data-confirm="Catat pembayaran yang sudah Anda terima atau periksa?">
-                @csrf<input type="hidden" name="decision" value="accept">
+            <form method="post" action="{{ route('loket.transactions.verify', $ticket) }}" >
+                @csrf
+<label class="consent-line"><input type="checkbox" name="action_consent" value="1" required> Saya memastikan pembayaran sudah diterima atau diperiksa.</label>
+                <input type="hidden" name="decision" value="accept">
                 <button type="submit" class="btn btn-primary">{{ $cash ? 'Catat pembayaran diterima' : 'Verifikasi pembayaran' }}</button>
             </form>
             @if($transfer)
                 <details @if(old('decision') === 'reject') open @endif>
                     <summary>Tolak pembayaran</summary>
                     <form method="post" action="{{ route('loket.transactions.verify', $ticket) }}" class="stack mt-2">
-                        @csrf<input type="hidden" name="decision" value="reject">
+                        @csrf
+                        <label class="consent-line"><input type="checkbox" name="action_consent" value="1" required> Saya sudah memeriksa bukti pembayaran dan alasan penolakan.</label>
+                        <input type="hidden" name="decision" value="reject">
                         <div><label class="form-label" for="reason">Alasan penolakan</label><textarea class="form-control" id="reason" name="note" rows="2" maxlength="500" required>{{ old('note') }}</textarea></div>
                         <div><button type="submit" class="btn btn-outline-danger">Kembalikan untuk perbaikan</button></div>
                     </form>
@@ -30,8 +34,10 @@
             @endif
         @endif
         @if($role === 'loket' && $ticket->canIssue() && !$ticket->redeemed_at && $ticket->visit_date->isToday())
-            <form method="post" action="{{ route('loket.transactions.redeem', $ticket) }}" data-confirm="Tandai semua tiket dalam pesanan ini sudah digunakan?">
-                @csrf<button class="btn btn-primary" type="submit">Tandai tiket digunakan</button>
+            <form method="post" action="{{ route('loket.transactions.redeem', $ticket) }}" >
+                @csrf
+                <label class="consent-line"><input type="checkbox" name="redeem_consent" value="1" required> Saya memastikan tiket ini benar-benar telah digunakan pengunjung.</label>
+                <button class="btn btn-primary" type="submit">Tandai tiket digunakan</button>
             </form>
         @endif
         @if($ticket->refund)

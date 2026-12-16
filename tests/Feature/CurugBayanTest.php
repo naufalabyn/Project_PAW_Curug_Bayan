@@ -114,13 +114,13 @@ class CurugBayanTest extends TestCase
         $this->get($pdf)->assertForbidden();
         $this->actingAs(User::factory()->create())->post($complete)->assertNotFound();
 
-        $this->actingAs($visitor)->post($complete)->assertRedirect($detail);
-        $this->post($complete)->assertRedirect($detail);
+        $this->actingAs($visitor)->post($complete, ['qris_consent' => '1'])->assertRedirect($detail);
+        $this->post($complete, ['qris_consent' => '1'])->assertRedirect($detail);
         $this->assertSame('success', $order->refresh()->status);
         $this->get($detail)->assertSee('Tiket simulasi')->assertSee('Unduh tiket PDF')->assertDontSee('Ajukan pengembalian dana');
         $this->get($pdf)->assertDownload($order->code.'.pdf');
         $this->post(route('pengunjung.tickets.refund', $order), [
-            'method' => 'cash', 'reason' => 'Pengajuan pengembalian demo.',
+            'method' => 'cash', 'reason' => 'Pengajuan pengembalian demo.', 'refund_consent' => '1',
         ])->assertConflict();
 
         $this->actingAs($this->account('loket'))->get(route('loket.recap'))->assertOk()->assertSee('QRIS Demo');
@@ -143,7 +143,7 @@ class CurugBayanTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->get(route('pengunjung.food.stall', $stall))->assertSee(DemoCheckout::WHATSAPP_NUMBER);
 
-        $checkout = $this->post(route('pengunjung.food.checkout', $stall));
+        $checkout = $this->post(route('pengunjung.food.checkout', $stall), ['whatsapp_consent' => '1']);
         $order = FoodOrder::firstOrFail();
         $this->assertSame(DemoCheckout::WHATSAPP_NUMBER, $order->whatsapp_number);
         $checkout->assertRedirect(route('pengunjung.food.show', $order));
@@ -164,7 +164,9 @@ class CurugBayanTest extends TestCase
         $this->get($show)->assertOk()->assertSee('Instruksi uji')->assertDontSee('data:image/png');
         $this->get($pdf)->assertForbidden();
         $this->actingAs(User::factory()->create())->get($show)->assertNotFound();
-        $this->actingAs($staff)->post(route('loket.transactions.verify', $order), ['decision' => 'accept'])->assertConflict();
+        $this->actingAs($staff)->post(route('loket.transactions.verify', $order), [
+            'decision' => 'accept', 'action_consent' => '1',
+        ])->assertConflict();
 
         $upload = route('pengunjung.tickets.proof', $order);
         $verify = route('loket.transactions.verify', $order);
@@ -175,26 +177,33 @@ class CurugBayanTest extends TestCase
         $this->assertSame('review', $order->refresh()->status);
         $this->actingAs($staff)->get(route('loket.verify'))->assertOk()->assertSee($order->code);
         $this->get(route('loket.transactions.proof', $order))->assertDownload('Pembayaran-'.$order->code.'.png');
-        $this->post($verify, ['decision' => 'reject', 'note' => 'Bukti tidak cocok.'])->assertSessionHasNoErrors();
+        $this->post($verify, [
+            'decision' => 'reject', 'note' => 'Bukti tidak cocok.', 'action_consent' => '1',
+        ])->assertSessionHasNoErrors();
         $this->assertSame('unpaid', $order->refresh()->status);
         $this->actingAs($visitor)->get($show)->assertSee('Bukti tidak cocok.');
         $this->post($upload, ['reference' => 'TF-02', 'proof' => UploadedFile::fake()->image('ulang.png')])->assertSessionHasNoErrors();
-        $this->actingAs($staff)->post($verify, ['decision' => 'accept'])->assertSessionHasNoErrors();
-        $this->post($verify, ['decision' => 'accept'])->assertConflict();
+        $this->actingAs($staff)->post($verify, [
+            'decision' => 'accept', 'action_consent' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->post($verify, ['decision' => 'accept', 'action_consent' => '1'])->assertConflict();
 
         $this->actingAs($visitor)->get($show)->assertOk()->assertSee('data:image/png');
         $ticketPdf = $this->get($pdf)->assertDownload($order->code.'.pdf');
         $this->assertStringStartsWith('%PDF-', $ticketPdf->getContent());
         $this->post(route('pengunjung.tickets.refund', $order), [
-            'method' => 'transfer', 'reason' => 'Ada perubahan jadwal kunjungan.',
+            'method' => 'transfer', 'reason' => 'Ada perubahan jadwal kunjungan.', 'refund_consent' => '1',
         ])->assertSessionHasErrors('destination');
         $this->post(route('pengunjung.tickets.refund', $order), [
-            'method' => 'transfer', 'reason' => 'Ada perubahan jadwal kunjungan.', 'destination' => 'Rekening uji',
+            'method' => 'transfer', 'reason' => 'Ada perubahan jadwal kunjungan.',
+            'destination' => 'Rekening uji', 'refund_consent' => '1',
         ])->assertSessionHasNoErrors();
         $this->get($pdf)->assertForbidden();
         $refund = $order->refund()->firstOrFail();
 
-        $this->actingAs($staff)->post(route('loket.transactions.redeem', $order))->assertConflict();
+        $this->actingAs($staff)->post(route('loket.transactions.redeem', $order), [
+            'redeem_consent' => '1',
+        ])->assertConflict();
         $this->patch(route('manajer.refunds.update', $refund), ['status' => 'approved'])->assertForbidden();
         $this->actingAs($manager)->get(route('manajer.refunds'))->assertOk()->assertSee($order->code);
         $this->patch(route('manajer.refunds.update', $refund), ['status' => 'processing'])->assertConflict();
@@ -212,12 +221,14 @@ class CurugBayanTest extends TestCase
     public function test_cash_qr_redemption_and_filtered_reports(): void
     {
         $order = $this->book($this->account('pengunjung'), 'cash');
-        $this->actingAs($this->account('loket'))->post(route('loket.transactions.verify', $order), ['decision' => 'accept'])->assertSessionHasNoErrors();
+        $this->actingAs($this->account('loket'))->post(route('loket.transactions.verify', $order), [
+            'decision' => 'accept', 'action_consent' => '1',
+        ])->assertSessionHasNoErrors();
         $this->get(URL::signedRoute('loket.scan', ['code' => $order->code]))->assertRedirect(route('loket.transactions.show', $order));
         $this->get(route('loket.scan', ['code' => $order->code]))->assertForbidden();
         $this->get(route('loket.transactions.show', $order))->assertOk()->assertSee('Tandai tiket digunakan');
-        $this->post(route('loket.transactions.redeem', $order))->assertSessionHasNoErrors();
-        $this->post(route('loket.transactions.redeem', $order))->assertConflict();
+        $this->post(route('loket.transactions.redeem', $order), ['redeem_consent' => '1'])->assertSessionHasNoErrors();
+        $this->post(route('loket.transactions.redeem', $order), ['redeem_consent' => '1'])->assertConflict();
         $this->get(route('loket.recap.pdf'))->assertDownload('laporan-curug-bayan.pdf');
 
         $this->actingAs($this->account('manajer'))->get(route('manajer.sales', ['q' => $order->code, 'month' => today()->month]))->assertOk()->assertSee($order->code);
@@ -265,7 +276,9 @@ class CurugBayanTest extends TestCase
         $this->post(route('pengunjung.food.cart', $newStall), ['quantities' => [$product->id => 0]])->assertSessionHasNoErrors();
         $this->get(route('pengunjung.food.stall', $newStall))->assertDontSee('Pesan lewat WhatsApp');
         $this->post(route('pengunjung.food.cart', $newStall), ['quantities' => [$product->id => 3]])->assertSessionHasNoErrors();
-        $checkout = $this->post(route('pengunjung.food.checkout', $newStall), ['price' => 1])->assertRedirect();
+        $checkout = $this->post(route('pengunjung.food.checkout', $newStall), [
+            'price' => 1, 'whatsapp_consent' => '1',
+        ])->assertRedirect();
         $order = FoodOrder::firstOrFail();
         $this->assertStringStartsWith('https://wa.me/6200000000000?text=', $checkout->headers->get('Location'));
         $this->assertSame(15000, (int) $order->total);

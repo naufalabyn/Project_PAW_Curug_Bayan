@@ -9,7 +9,7 @@
         'pengunjung' => [
             ['house', 'Beranda', 'pengunjung.home'], ['ticket-plus', 'Beli Tiket', 'pengunjung.book'],
             ['ticket', 'Tiket Saya', 'pengunjung.tickets'], ['utensils', 'Makanan & Minuman', 'pengunjung.food'],
-            ['waves', 'Kondisi Curug', 'pengunjung.conditions'], ['messages-square', 'Komentar', 'pengunjung.comments'],
+            ['waves', 'Kondisi Curug', 'conditions'], ['messages-square', 'Komentar', 'pengunjung.comments'],
         ],
         'loket' => [
             ['layout-dashboard', 'Dashboard', 'loket.home'], ['list-ordered', 'Rekap Transaksi', 'loket.recap'],
@@ -26,26 +26,28 @@
     };
     $links[] = ['user-round', $role === 'pengunjung' ? 'Akun' : 'Profil', 'profile'];
 @endphp
+<input class="sidebar-toggle" type="checkbox" id="dashboard-menu-toggle">
 <div class="dash-shell">
-    <aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="dashboard-menu" aria-labelledby="dashboard-menu-label">
-        <div class="sidebar-brand"><x-brand /><button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#dashboard-menu" aria-label="Tutup menu"></button></div>
+    <label class="sidebar-backdrop" for="dashboard-menu-toggle" aria-label="Tutup menu"></label>
+    <aside class="sidebar" aria-labelledby="dashboard-menu-label">
+        <div class="sidebar-brand"><x-brand /><label class="sidebar-close" for="dashboard-menu-toggle">Tutup</label></div>
         <span class="sidebar-label" id="dashboard-menu-label">{{ $roleNames[$role] }}</span>
         <nav aria-label="Menu akun">
             @foreach($links as [$icon, $text, $route])
                 @php($active = request()->routeIs($route, $route . '.*') || ($route === 'manajer.catalog.food' && request()->routeIs('manajer.catalog.stall', 'manajer.catalog.stall.*')))
                 <a href="{{ route($route) }}" @class(['side-link', 'selected' => $active]) @if($active) aria-current="page" @endif>
-                    <i data-lucide="{{ $icon }}" aria-hidden="true"></i>{{ $text }}
+                    <span class="icon-symbol" aria-hidden="true">✦</span>{{ $text }}
                 </a>
             @endforeach
         </nav>
         <form action="{{ route('logout') }}" method="post" class="sidebar-exit">@csrf
-            <button class="side-link" type="submit"><i data-lucide="log-out" aria-hidden="true"></i> Keluar</button>
+            <button class="side-link" type="submit"><span class="icon-symbol" aria-hidden="true">✦</span> Keluar</button>
         </form>
     </aside>
     <div class="dash-main">
         <header class="dash-top">
-            <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashboard-menu" aria-controls="dashboard-menu"><i data-lucide="menu" aria-hidden="true"></i> Menu</button>
-            <a class="dash-public" href="{{ route('landing') }}"><i data-lucide="move-up-right" aria-hidden="true"></i> Situs wisata</a>
+            <label class="btn btn-outline-primary dashboard-menu-button" for="dashboard-menu-toggle">Menu</label>
+            <a class="dash-public" href="{{ route('landing') }}"><span class="icon-symbol" aria-hidden="true">✦</span> Situs wisata</a>
             <a class="account-chip" href="{{ route('profile') }}"><span aria-hidden="true">{{ mb_strtoupper(mb_substr($account->name, 0, 1)) }}</span><strong>{{ $account->name }}</strong></a>
         </header>
         <main class="dash-content" id="main">
