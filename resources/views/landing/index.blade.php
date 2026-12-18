@@ -30,7 +30,7 @@
     <section class="about" id="tentang" aria-labelledby="about-title">
         <figure data-reveal>
             <img src="{{ asset('images/kawasan-bayan.jpg') }}" width="840" height="1120" alt="Air terjun dan tebing berbatu di Curug Bayan" loading="lazy">
-            <figcaption><a href="https://commons.wikimedia.org/wiki/File:Curug_Bayan_(2026)_03.jpg">Foto oleh Medelam</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+            <figcaption><a href="https://commons.wikimedia.org/wiki/File:Curug_Bayan_(2026)_03.jpg"></a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/"></a></figcaption>
         </figure>
         <div data-reveal>
             <p class="section-kicker">DESA KETENGER · BANYUMAS</p>
