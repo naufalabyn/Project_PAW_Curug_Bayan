@@ -1,0 +1,95 @@
+FROM node:24-bookworm-slim AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+FROM dunglas/frankenphp:1-php8.4
+
+# Instal ekstensi PHP
+RUN install-php-extensions \
+    pdo_mysql \
+    pdo_sqlite \
+    gd \
+    intl \
+    zip \
+    mbstring \
+    bcmath \
+    exif \
+    opcache
+
+# Instal Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Instal dependensi produksi
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --no-progress \
+    --no-scripts \
+    --optimize-autoloader
+
+# Salin seluruh kode aplikasi
+COPY . .
+
+# Salin hasil build CSS
+COPY --from=assets /app/public/build ./public/build
+
+# Siapkan direktori Laravel
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    database \
+    && chmod -R 775 storage bootstrap/cache database
+
+# Bersihkan cache paket lama dan temukan paket produksi
+RUN rm -f bootstrap/cache/packages.php bootstrap/cache/services.php \
+    && composer dump-autoload --no-dev --optimize --no-scripts \
+    && php artisan package:discover --ansi
+
+ENV DB_CONNECTION=sqlite
+ENV DB_DATABASE=/app/database/database.sqlite
+
+# Buat database SQLite
+RUN touch database/database.sqlite
+
+# Jalankan seluruh migrasi
+RUN php artisan migrate --force
+
+# Isi data awal untuk halaman showcase
+RUN php artisan db:seed --class=ShowcaseSeeder --force
+
+# Buat symbolic link storage
+RUN php artisan storage:link
+
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV LOG_CHANNEL=stderr
+
+ENV SESSION_DRIVER=file
+ENV CACHE_STORE=file
+ENV QUEUE_CONNECTION=sync
+
+# Konfigurasi PHP produksi
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+# Port aplikasi
+EXPOSE 80
+
+# Gunakan konfigurasi Caddy proyek
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+# Jalankan FrankenPHP
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
