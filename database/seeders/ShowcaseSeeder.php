@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\FoodCategory;
 use App\Models\FoodProduct;
 use App\Models\Stall;
+use App\Models\User;
 use App\Models\WebsiteSetting;
 use Illuminate\Database\Seeder;
 
@@ -62,5 +63,34 @@ class ShowcaseSeeder extends Seeder
                 'active' => true,
             ]
         );
+
+        $accounts = [
+            'pengunjung' => [
+                'name' => 'Pengunjung',
+                'email' => 'pengunjung@curugbayan.test',
+            ],
+            'loket' => [
+                'name' => 'Petugas Loket',
+                'email' => 'loket@curugbayan.test',
+            ],
+            'manajer' => [
+                'name' => 'Manajer Administrasi',
+                'email' => 'manajer@curugbayan.test',
+            ],
+        ];
+
+        foreach ($accounts as $role => $account) {
+            $user = User::updateOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => 'Bayan-Demo!2026',
+                ]
+            );
+
+            $user->forceFill([
+                'role' => $role,
+            ])->save();
+        }
     }
 }
