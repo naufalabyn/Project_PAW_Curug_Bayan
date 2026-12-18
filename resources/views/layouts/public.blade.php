@@ -3,8 +3,9 @@
 <header class="site-header">
     <nav class="navbar navbar-expand-xl site-container" aria-label="Navigasi utama">
         <x-brand />
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-menu" aria-controls="public-menu" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i> Menu</button>
-        <div class="collapse navbar-collapse" id="public-menu">
+        <details class="public-menu" id="public-menu" open>
+            <summary class="navbar-toggler">Menu</summary>
+            <div class="navbar-collapse">
             <div class="navbar-nav mx-auto">
                 <a class="nav-link {{ request()->routeIs('landing') ? 'active' : '' }}" href="{{ route('landing') }}">Beranda</a>
                 <a class="nav-link" href="{{ route('landing') }}#tentang">Tentang Wisata</a>
@@ -20,7 +21,8 @@
                     <a class="btn btn-primary" href="{{ route('register') }}">Daftar</a>
                 @endauth
             </div>
-        </div>
+            </div>
+        </details>
     </nav>
 </header>
 <main id="main">@yield('content')</main>

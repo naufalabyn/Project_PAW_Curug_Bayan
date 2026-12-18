@@ -6,7 +6,7 @@
 </head>
 <body><main>
     <p>CURUG BAYAN · DESA KETENGER, BATURRADEN</p>
-    <h1>Tiket kunjungan</h1>
+    <h1>{{ $ticket->isDemoPayment() ? 'Tiket simulasi' : 'Tiket kunjungan' }}</h1>
     <table>
         <tr><th>Kode booking</th><td>{{ $ticket->code }}</td></tr>
         <tr><th>Pengunjung</th><td>{{ $ticket->user->name }}</td></tr>

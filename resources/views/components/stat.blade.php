@@ -1,5 +1,5 @@
 @props(['icon', 'title', 'value'])
 <article class="surface stat">
-    <span class="icon-tile"><i data-lucide="{{ $icon }}" aria-hidden="true"></i></span>
+    <span class="icon-tile"><x-icon :name="$icon" size="23" /></span>
     <div><span>{{ $title }}</span><strong>{{ $value }}</strong></div>
 </article>

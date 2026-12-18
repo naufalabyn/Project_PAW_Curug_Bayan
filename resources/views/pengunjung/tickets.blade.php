@@ -2,7 +2,7 @@
 @section('title', 'Tiket Saya')
 @section('content')
 <x-heading title="Tiket saya" description="Buka detail pesanan untuk melihat status, QR, atau bukti pengembalian dana.">
-    <a class="btn btn-primary" href="{{ route('pengunjung.book') }}"><i data-lucide="ticket-plus" aria-hidden="true"></i> Beli tiket</a>
+    <a class="btn btn-primary" href="{{ route('pengunjung.book') }}"><x-icon name="ticket-plus" /> Beli tiket</a>
 </x-heading>
 <div class="surface">
     @if($orders->isEmpty())

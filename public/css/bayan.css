@@ -304,3 +304,580 @@ summary { color: var(--forest); font-weight: 740; padding-block: 4px; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================================
+   Curug Bayan - mode tanpa JavaScript
+   Ikon SVG inline dan navigasi responsif berbasis CSS.
+   ========================================================= */
+.ui-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+.side-link .ui-icon { color: currentColor; }
+.brand-mark .ui-icon { width: 25px; height: 25px; }
+.icon-tile .ui-icon { width: 23px; height: 23px; }
+.empty > .ui-icon { width: 34px; height: 34px; }
+
+/* Sidebar selalu menjadi bagian layout; tidak memakai Bootstrap Offcanvas. */
+.sidebar.offcanvas-lg {
+    position: sticky !important;
+    top: 0 !important;
+    transform: none !important;
+    visibility: visible !important;
+    width: auto !important;
+    height: 100vh;
+    border: 0;
+}
+.sidebar .btn-close { display: none !important; }
+
+/* Navigasi publik tetap terlihat tanpa Bootstrap Collapse JS. */
+.site-header .navbar-toggler { display: none !important; }
+.site-header .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto !important;
+    flex-grow: 1;
+}
+.site-header .navbar-nav { display: flex; }
+.site-header .navbar-collapse.collapse:not(.show) { display: flex !important; }
+
+.chart-static { min-height: 48px; display: flex; align-items: center; }
+.chart-static p { margin: 0; }
+
+@media (max-width: 991.98px) {
+    .dash-shell { grid-template-columns: minmax(0, 1fr); }
+    .sidebar.offcanvas-lg {
+        position: relative !important;
+        top: auto !important;
+        width: 100% !important;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        border-bottom: 1px solid var(--line);
+    }
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 6px;
+    }
+    .sidebar-exit { margin-top: 10px; }
+    .site-header .navbar-collapse {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .site-header .navbar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px 14px;
+    }
+    .nav-actions { display: flex; gap: 8px; }
+}
+@media (max-width: 575.98px) {
+    .site-header .navbar-nav { flex-direction: column; }
+    .dash-top { flex-wrap: wrap; }
+}
+
+
+/* Perbaikan tampilan ikon dan daftar pemesanan terbaru */
+svg.ui-icon {
+    display: inline-block !important;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    flex: 0 0 20px;
+    color: #164e3b !important;
+    stroke: #164e3b !important;
+    fill: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible;
+    vertical-align: middle;
+}
+.side-link > svg.ui-icon,
+.dash-top svg.ui-icon,
+.dashboard-link svg.ui-icon,
+.btn svg.ui-icon {
+    color: currentColor !important;
+    stroke: currentColor !important;
+}
+.side-link {
+    display: flex;
+    align-items: center;
+}
+.side-link > svg.ui-icon {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    flex-basis: 19px;
+}
+.icon-tile {
+    display: grid;
+    place-items: center;
+}
+.icon-tile > svg.ui-icon {
+    width: 23px;
+    height: 23px;
+    min-width: 23px;
+    flex-basis: 23px;
+    stroke: #164e3b !important;
+}
+
+/* Susunan kolom pemesanan terbaru: kode, tanggal, status */
+a.list-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(125px, 180px) minmax(145px, auto);
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 6px;
+    width: 100%;
+    padding: 12px 0;
+}
+a.list-row > strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+a.list-row > span:not(.state) {
+    text-align: left;
+    white-space: nowrap;
+}
+a.list-row > .state {
+    justify-self: end;
+    white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+    a.list-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    a.list-row > span:not(.state) {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: .82rem;
+    }
+    a.list-row > .state {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+
+
+/* Fix ikon SVG inline: komponen x-icon menghasilkan svg.ui-icon. */
+svg.ui-icon {
+    display: inline-block !important;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    flex: 0 0 20px;
+    stroke: currentColor;
+    fill: none;
+    opacity: 1;
+    visibility: visible;
+    vertical-align: middle;
+}
+.side-link > svg.ui-icon { width: 19px; height: 19px; min-width: 19px; flex-basis: 19px; }
+.icon-tile > svg.ui-icon { width: 23px; height: 23px; min-width: 23px; flex-basis: 23px; }
+.empty > svg.ui-icon { width: 28px; height: 28px; margin-bottom: 7px; }
+.btn > svg.ui-icon, .text-link > svg.ui-icon, .dashboard-link > svg.ui-icon { flex: 0 0 auto; }
+
+/* Daftar pemesanan terbaru: kode, tanggal, dan status pada kolom konsisten. */
+a.booking-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 180px) minmax(150px, max-content);
+    align-items: center;
+    gap: 8px 18px;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--line);
+}
+.booking-code { min-width: 0; overflow-wrap: anywhere; }
+.booking-date { color: #4776c8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.booking-status { justify-self: end; min-width: 0; }
+.booking-status .state { white-space: nowrap; }
+@media (max-width: 767.98px) {
+    a.booking-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 5px 10px;
+    }
+    .booking-code { grid-column: 1; grid-row: 1; }
+    .booking-date { grid-column: 1; grid-row: 2; font-size: .82rem; }
+    .booking-status { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+
+
+/* =====================================================
+   FIX UTAMA DASHBOARD CURUG BAYAN
+   Sidebar, konten utama, dan navigasi tanpa JavaScript
+   ===================================================== */
+
+/* Menyembunyikan checkbox navigasi */
+.sidebar-toggle {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Layout desktop */
+.dash-shell {
+    display: grid !important;
+    grid-template-columns: 244px minmax(0, 1fr) !important;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+}
+
+/* Backdrop tidak boleh menjadi kolom grid */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(12, 30, 22, .48);
+}
+
+/* Sidebar desktop */
+.sidebar {
+    position: sticky !important;
+    inset: auto !important;
+    top: 0 !important;
+    width: 244px !important;
+    min-width: 0;
+    height: 100vh !important;
+    max-height: none !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: none !important;
+    visibility: visible !important;
+    z-index: 10;
+    background: #fff !important;
+    border-right: 1px solid var(--line) !important;
+}
+
+/* Konten utama */
+.dash-main {
+    min-width: 0;
+    width: 100%;
+    min-height: 100vh;
+    background: #f4f7f3;
+}
+
+.dash-content {
+    width: 100%;
+    max-width: 1580px;
+    margin-inline: auto;
+    min-width: 0;
+}
+
+/* Tombol menu hanya untuk layar kecil */
+.dashboard-menu-button {
+    display: none !important;
+}
+
+.sidebar-close {
+    display: none;
+}
+
+/* Mencegah elemen sidebar dan konten saling bertabrakan */
+.sidebar nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+}
+
+.sidebar .side-link {
+    width: 100%;
+    min-width: 0;
+}
+
+.sidebar .side-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Ikon SVG */
+svg.ui-icon {
+    display: inline-block !important;
+    flex-shrink: 0;
+    opacity: 1 !important;
+    visibility: visible !important;
+    vertical-align: middle;
+}
+
+/* =====================================================
+   TABLET DAN MOBILE
+   ===================================================== */
+
+@media (max-width: 991.98px) {
+
+    .dash-shell {
+        display: block !important;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(278px, calc(100vw - 48px)) !important;
+        height: 100dvh !important;
+        max-height: none !important;
+        z-index: 1050;
+        overflow-y: auto;
+        border-right: 1px solid var(--line) !important;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, .08);
+        transform: translateX(-110%) !important;
+        transition: transform .25s ease;
+    }
+
+    /* Checkbox aktif: tampilkan sidebar */
+    #dashboard-menu-toggle:checked ~ .dash-shell .sidebar {
+        transform: translateX(0) !important;
+    }
+
+    /* Tampilkan latar belakang ketika menu dibuka */
+    #dashboard-menu-toggle:checked ~ .dash-shell .sidebar-backdrop {
+        display: block;
+    }
+
+    .sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 10px;
+        color: var(--forest);
+        font-size: .8rem;
+        font-weight: 750;
+        cursor: pointer;
+        border-radius: 7px;
+        background: var(--mint);
+    }
+
+    .sidebar-close:hover {
+        background: #d6e9db;
+    }
+
+    .dashboard-menu-button {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 7px;
+        margin-right: auto;
+        cursor: pointer;
+    }
+
+    .dash-top {
+        justify-content: flex-end;
+        min-height: 67px;
+    }
+
+    .account-chip {
+        margin-left: 0;
+    }
+
+    .dash-content {
+        width: 100%;
+        padding: clamp(16px, 3.1vw, 30px);
+    }
+}
+
+/* Layar kecil */
+@media (max-width: 575.98px) {
+
+    .dash-top {
+        padding: 10px 14px;
+        gap: 8px;
+    }
+
+    .account-chip strong {
+        max-width: 12ch;
+    }
+
+    .dash-content {
+        padding: 15px;
+    }
+}
+
+/* Menghormati pengaturan aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: none !important;
+    }
+}
+
+
+.dash-content a.list-row.booking-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 190px 200px !important;
+    align-items: center !important;
+    column-gap: 20px !important;
+    row-gap: 0 !important;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 2px !important;
+    text-decoration: none;
+}
+
+/* Kolom 1: kode pemesanan */
+.dash-content a.list-row.booking-row > .booking-code {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+}
+
+/* Kolom 2: tanggal */
+.dash-content a.list-row.booking-row > .booking-date {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    text-align: center !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kolom 3: status */
+.dash-content a.list-row.booking-row > .booking-status {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+/* Badge status */
+.dash-content a.list-row.booking-row > .booking-status .state {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 145px;
+    white-space: nowrap;
+}
+
+/* Efek hover */
+.dash-content a.list-row.booking-row:hover {
+    background: #f7faf7;
+}
+
+/* Tampilan tablet dan HP */
+@media (max-width: 767.98px) {
+    .dash-content a.list-row.booking-row {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        column-gap: 10px !important;
+        row-gap: 5px !important;
+    }
+
+    .dash-content a.list-row.booking-row > .booking-code {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .dash-content a.list-row.booking-row > .booking-date {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        text-align: left !important;
+        font-size: .82rem;
+    }
+
+    .dash-content a.list-row.booking-row > .booking-status {
+        grid-column: 2 !important;
+        grid-row: 1 / span 2 !important;
+        align-self: center !important;
+    }
+}
+
+.chart-bars {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    margin-top: 24px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 65px minmax(60px, 1fr) minmax(90px, 125px);
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.chart-label {
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.chart-track {
+    display: block;
+    height: 13px;
+    width: 100%;
+    background: #edf3ef;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.chart-track > span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    background: linear-gradient(90deg, #236b50, #80b99a);
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.chart-row > strong {
+    color: var(--deep);
+    font-size: .83rem;
+    font-weight: 750;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chart-grid > .surface {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.chart-grid details {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+}
+
+.chart-grid summary {
+    cursor: pointer;
+    font-size: .85rem;
+}
+
+@media (max-width: 575.98px) {
+    .chart-row {
+        grid-template-columns: 48px minmax(40px, 1fr);
+        gap: 8px;
+    }
+
+    .chart-row > strong {
+        grid-column: 2;
+        text-align: left;
+        font-size: .78rem;
+    }
+
+    .chart-track {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .chart-label {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+}
