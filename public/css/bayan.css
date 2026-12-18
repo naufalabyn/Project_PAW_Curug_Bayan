@@ -1021,3 +1021,96 @@ svg.ui-icon {
         justify-self: start;
     }
 }
+
+@media (max-width: 767.98px) {
+    .site-header nav.navbar {
+        display: grid !important;
+        grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+        grid-template-rows: 1fr !important;
+        align-items: center;
+        gap: 8px;
+        width: calc(100% - 16px) !important;
+        min-height: 60px;
+        padding: 8px 0;
+        margin-inline: auto;
+    }
+
+    /* Logo kiri */
+    .site-header .public-brand {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .site-header .public-brand .brand {
+        gap: 5px;
+        font-size: .82rem;
+    }
+
+    .site-header .public-brand .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+    }
+
+    .site-header .public-brand .brand-mark svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .site-header .public-brand .brand small {
+        font-size: .48rem;
+        margin-top: 2px;
+    }
+
+    /* Menu di tengah, bisa digeser horizontal */
+    .site-header .public-menu {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start;
+        align-items: center;
+        min-width: 0;
+        width: 100%;
+        gap: 13px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        padding: 5px 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .site-header .public-menu::-webkit-scrollbar {
+        display: none;
+    }
+
+    .site-header .public-menu .nav-link {
+        flex: 0 0 auto;
+        font-size: .68rem;
+        padding: 5px 0;
+        white-space: nowrap;
+    }
+
+    /* Masuk dan Daftar tetap di kanan */
+    .site-header .nav-actions {
+        grid-column: 3;
+        grid-row: 1;
+        display: flex !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-end;
+        justify-self: end;
+        gap: 5px;
+        margin: 0 !important;
+    }
+
+    .site-header .nav-actions .btn {
+        min-height: 34px;
+        padding: 5px 8px;
+        font-size: .68rem;
+        white-space: nowrap;
+    }
+}
