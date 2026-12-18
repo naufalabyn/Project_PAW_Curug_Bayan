@@ -922,10 +922,10 @@ svg.ui-icon {
     grid-column: 2;
     grid-row: 1;
     display: flex !important;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     flex-wrap: nowrap;
-    gap: clamp(8px, 1vw, 18px);
+    gap: clamp(18px, 2vw, 38px);
     min-width: 0;
 }
 
