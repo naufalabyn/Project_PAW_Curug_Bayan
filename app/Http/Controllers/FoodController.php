@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FoodOrder;
+use App\Models\FoodProduct;
 use App\Models\Stall;
 use App\Models\WebsiteSetting;
 use App\Support\BookingCode;
@@ -35,7 +36,6 @@ class FoodController extends Controller
 
         $settings = WebsiteSetting::current();
 
-        // Demo hanya digunakan jika nomor WhatsApp pengelola kosong.
         $isDemoOrder = DemoCheckout::enabled()
             && ! $settings->whatsapp_number;
 
@@ -120,7 +120,6 @@ class FoodController extends Controller
 
         $settings = WebsiteSetting::current();
 
-        // Nomor WhatsApp asli selalu diprioritaskan.
         $whatsapp = $settings->whatsapp_number;
 
         $isDemoOrder = DemoCheckout::enabled()
@@ -189,7 +188,6 @@ class FoodController extends Controller
             );
         }
 
-        // Jika nomor pengelola tersedia, langsung buka WhatsApp asli.
         return redirect()->away(
             $this->whatsappUrl($order)
         );
@@ -230,7 +228,6 @@ class FoodController extends Controller
 
         $foodOrder->load(['stall', 'details']);
 
-        // Pesanan hanya dianggap Demo jika menggunakan nomor Demo.
         $demo = DemoCheckout::enabled()
             && $foodOrder->whatsapp_number
                 === DemoCheckout::WHATSAPP_NUMBER;
@@ -243,5 +240,16 @@ class FoodController extends Controller
                 ? null
                 : $this->whatsappUrl($foodOrder),
         ]);
+    }
+        public function menu()
+    {
+        $products = FoodProduct::with(['stall', 'category'])
+            ->where('active', true)
+            ->whereHas('stall', function ($query) {
+                $query->where('active', true);
+            })
+            ->get();
+
+        return view('pengunjung.menu', compact('products'));
     }
 }

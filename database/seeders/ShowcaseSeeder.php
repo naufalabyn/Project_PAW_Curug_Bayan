@@ -37,7 +37,6 @@ class ShowcaseSeeder extends Seeder
             ]
         );
 
-        // Produk demonstrasi
         FoodProduct::firstOrCreate(
             [
                 'stall_id' => $stall->id,

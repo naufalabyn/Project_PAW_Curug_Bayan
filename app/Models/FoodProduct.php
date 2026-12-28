@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FoodProduct extends Model
 {
-    protected $fillable = ['stall_id', 'food_category_id', 'name', 'description', 'image_path', 'price', 'active'];
+    protected $fillable = ['stall_id', 'food_category_id', 'name', 'description', 'image_path', 'price', 'active', 'stock'];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'stock' => 'integer'];
     }
 
     public function stall(): BelongsTo

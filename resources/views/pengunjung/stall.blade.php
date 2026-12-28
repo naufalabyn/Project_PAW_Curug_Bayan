@@ -50,6 +50,9 @@
             <div class="menu-grid">
                 @foreach($products as $product)
                     <x-product :product="$product">
+                         <p class="text-muted">
+                            Stok: {{ $product->stock ?? 0 }}
+                        </p>
                         @if($product->active)
                             <div class="mt-2">
                                 <label

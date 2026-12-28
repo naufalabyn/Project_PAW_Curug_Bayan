@@ -16,7 +16,7 @@ class DemoSeeder extends Seeder
         abort_unless(app()->environment('local', 'testing'), 403);
 
         $this->call(DatabaseSeeder::class);
-        foreach (['pengunjung' => 'Pengunjung', 'loket' => 'Petugas Demo', 'manajer' => 'Manajer Demo'] as $role => $name) {
+        foreach (['pengunjung' => 'Pengunjung', 'loket' => 'Petugas', 'manajer' => 'Manajer'] as $role => $name) {
             $email = $role.'@curugbayan.test';
             if (! User::where('email', $email)->exists()) {
                 $user = new User(['email' => $email, 'name' => $name, 'password' => 'Bayan-Demo!2026']);
@@ -26,12 +26,10 @@ class DemoSeeder extends Seeder
         }
 
         TicketCategory::firstOrCreate(['name' => 'Reguler'], ['price' => 15000]);
-
-        $stall = Stall::firstOrCreate(['name' => 'Warung Bayan'], [
-            'description' => 'Katalog contoh untuk menguji alur pemesanan.',
-        ]);
+        $stall = Stall::firstOrCreate(['name' => 'Warung Bayan'],);
         foreach ([
             ['Nasi goreng', 'Makanan', 18000],
+            ['Mie goreng', 'Makanan', 15000],
             ['Teh hangat', 'Minuman', 6000],
         ] as [$name, $category, $price]) {
             FoodProduct::firstOrCreate(['stall_id' => $stall->id, 'name' => $name], [
